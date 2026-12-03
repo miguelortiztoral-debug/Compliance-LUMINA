@@ -509,7 +509,64 @@ if(window.pdfjsLib){
 // la palabra "POSITIVO"/"NEGATIVO" (Sentido de la opinión de cumplimiento).
 const SENTIDO_ENTITIES = ['sat','imss','infonavit'];
 
-async function extractPdfSentido(file){
+// Lee una opinión/constancia de cumplimiento (SAT, IMSS o INFONAVIT) a partir
+// del texto del PDF. Regresa {sentido:'POSITIVO'|'NEGATIVO', etiqueta, folio,
+// emision:Date|null, vigenteHasta:Date|null} o null si no se pudo determinar.
+const MESES_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function parseFechaEs(txt){
+  const m = (txt||'').match(/(\d{1,2})\s+de\s+([a-záéíóú]+)\s+(?:de\s+|del\s+)?(\d{4})/i);
+  if(!m) return null;
+  const mes = MESES_ES.indexOf(m[2].toLowerCase());
+  return mes < 0 ? null : new Date(Number(m[3]), mes, Number(m[1]));
+}
+function parseComplianceText(fullText, entity){
+  const t = (fullText||'').replace(/\s+/g,' ');
+  let sentido = null, etiqueta = null;
+  // INFONAVIT: "la constancia que se emite es sin adeudo / con adeudo"
+  const infa = t.match(/constancia\s+que\s+se\s+emite\s+es\s+(sin\s+adeudo|con\s+adeudo[^.]*|sin\s+antecedentes)/i);
+  if(infa){
+    etiqueta = infa[1].replace(/\s+/g,' ').trim().toUpperCase();
+    if(/^SIN ADEUDO/.test(etiqueta)) sentido = 'POSITIVO';
+    else if(/^CON ADEUDO/.test(etiqueta)) sentido = 'NEGATIVO';
+  }
+  // IMSS: cadena original firmada "|Opinion:POSITIVA|" o "se emite opinión Positiva"
+  if(!sentido && !infa){
+    const signed = t.match(/\|\s*Opini[oó]n\s*:\s*(POSITIV[OA]|NEGATIV[OA]|SIN\s+OPINI[OÓ]N)/i)
+                || t.match(/se\s+emite\s+opini[oó]n\s+(?:en\s+sentido\s+)?(POSITIV[OA]|NEGATIV[OA])\b/i)
+                || t.match(/sentido\s*:?\s*(POSITIV[OA]|NEGATIV[OA])\b/i);   // SAT
+    if(signed){
+      const v = signed[1].toUpperCase();
+      if(v.startsWith('POSITIV')) sentido = 'POSITIVO';
+      else if(v.startsWith('NEGATIV')) sentido = 'NEGATIVO';
+    } else {
+      const hasPos = /\bPOSITIV[OA]\b/i.test(t), hasNeg = /\bNEGATIV[OA]\b/i.test(t);
+      if(hasPos && !hasNeg) sentido = 'POSITIVO';
+      if(hasNeg && !hasPos) sentido = 'NEGATIVO';
+    }
+    etiqueta = sentido;
+  }
+  if(!sentido) return null;
+
+  // Folio: cadena firmada (IMSS), formato del SAT, o el que sigue a "Folio:"
+  let folio = (t.match(/\|\s*Folio\s*:\s*([A-Z0-9\/-]{6,})\s*\|/i)||[])[1]
+           || (t.match(/\b(\d{2}[A-Z]{2}\d{6,9})\b/)||[])[1]
+           || (t.match(/Folio\s*:?\s*([0-9][A-Z0-9\/-]{5,})/i)||[])[1] || null;
+
+  // Fecha de emisión y vigencia
+  const emision = parseFechaEs((t.match(/\|\s*Fecha\s*:\s*([^|]+)\|/i)||[])[1])
+               || parseFechaEs((t.match(/,\s*a\s+(\d{1,2}\s+de\s+[a-záéíóú]+\s+de\s+\d{4})/i)||[])[1])
+               || parseFechaEs((t.match(/FECHA\s*:\s*(\d{1,2}\s+de\s+[a-záéíóú]+\s+de\s+\d{4})/i)||[])[1])
+               || parseFechaEs(t);
+  let vigenteHasta = null;
+  if(emision){
+    vigenteHasta = new Date(emision);
+    if(entity === 'imss') { /* la opinión del IMSS solo vale el día en que se genera */ }
+    else vigenteHasta.setDate(vigenteHasta.getDate() + 30);   // SAT e INFONAVIT: 30 días
+  }
+  return { sentido, etiqueta, folio, emision, vigenteHasta };
+}
+
+async function extractPdfSentido(file, entity){
   if(!window.pdfjsLib) return null;
   try{
     const buffer = await file.arrayBuffer();
@@ -520,8 +577,7 @@ async function extractPdfSentido(file){
       const content = await page.getTextContent();
       fullText += content.items.map(it=>it.str).join(' ') + ' ';
     }
-    const match = fullText.match(/\b(POSITIVO|NEGATIVO)\b/i);
-    return match ? match[1].toUpperCase() : null;
+    return parseComplianceText(fullText, entity);
   }catch(e){
     console.error('No se pudo leer el contenido del PDF', e);
     return null;
@@ -762,13 +818,21 @@ async function uploadDocument(id, inputEl){
   // pueden editar Notas, así que no queremos que eso tumbe su subida).
   let statusChangedBySentido = false;
   if(isAdmin && SENTIDO_ENTITIES.includes(o.entity)){
-    const sentido = await extractPdfSentido(file);
-    if(sentido){
-      const fecha = new Date().toLocaleDateString('es-MX');
-      const tag = `Sentido: ${sentido} (leído automáticamente del PDF, ${fecha}).`;
+    const lectura = await extractPdfSentido(file, o.entity);
+    if(lectura){
+      const hoy = new Date().toLocaleDateString('es-MX');
+      const fmt = d => d ? d.toLocaleDateString('es-MX') : '—';
+      const partes = [`${o.entity === 'infonavit' ? 'Constancia' : 'Sentido'}: ${lectura.etiqueta}`];
+      if(lectura.folio) partes.push(`Folio ${lectura.folio}`);
+      if(lectura.emision) partes.push(`emitida ${fmt(lectura.emision)}`);
+      if(lectura.vigenteHasta) partes.push(`vigente hasta ${fmt(lectura.vigenteHasta)}`);
+      const tag = `${partes.join(' · ')} (leído automáticamente del PDF, ${hoy}).`;
       o.notes = o.notes ? `${tag} ${o.notes}` : tag;
-      if(sentido === 'POSITIVO' && o.status !== 'ok'){ o.status = 'ok'; statusChangedBySentido = true; }
-      else if(sentido === 'NEGATIVO' && o.status !== 'critico'){ o.status = 'critico'; statusChangedBySentido = true; }
+      const iso = d => d.toISOString().slice(0,10);
+      if(lectura.emision) o.lastChecked = iso(lectura.emision);
+      if(lectura.vigenteHasta) o.dueDate = iso(lectura.vigenteHasta);
+      if(lectura.sentido === 'POSITIVO' && o.status !== 'ok'){ o.status = 'ok'; statusChangedBySentido = true; }
+      else if(lectura.sentido === 'NEGATIVO' && o.status !== 'critico'){ o.status = 'critico'; statusChangedBySentido = true; }
     }
   }
 
@@ -1235,16 +1299,10 @@ function cycleStatus(id){
   render();
 }
 
-async function logStatusChange(o){
-  const { error } = await supabaseClient.from('status_history').insert({
-    obligation_id: o.id,
-    entity: o.entity,
-    obligation_title: o.title,
-    status: o.status,
-    changed_by: currentUserEmail
-  });
-  if(error) console.error('No se pudo registrar el historial de estatus', error);
-}
+// La bitácora de estatus la escribe ahora la base de datos (disparador
+// trg_log_obligation_status en Supabase), con el usuario real de la sesión.
+// Esta función se queda vacía para no tocar las llamadas existentes.
+function logStatusChange(o){ /* registrado por la base de datos */ }
 
 let statusHistoryOpen = new Set();
 let statusHistoryData = {};
