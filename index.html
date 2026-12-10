@@ -325,6 +325,150 @@
     font-family:'Public Sans',sans-serif;font-size:11.5px;color:var(--ink-soft);
   }
   .sidebar-user a{color:var(--guinda);cursor:pointer;text-decoration:underline;}
+
+  /* ===================== REDISEÑO 2026-12 ===================== */
+  .robots-grid{background:#fff;gap:0;}
+  .robot{border-right:1px solid var(--line);border-bottom:1px solid var(--line);}
+  @media (max-width:900px){
+    .sidebar-nav{flex-wrap:nowrap;overflow-x:auto;gap:4px;padding-bottom:4px;-webkit-overflow-scrolling:touch;}
+    .nav-item{width:auto;white-space:nowrap;flex-shrink:0;padding:8px 12px;}
+    .sidebar-user{margin-top:10px;}
+    .shell{align-items:stretch;}
+    .wrap{width:100%;max-width:100vw;overflow-x:hidden;}
+    .sidebar{max-width:100vw;}
+  }
+  @media (max-width:640px){
+    .masthead{padding:18px;}
+    .masthead-left{min-width:0;}
+    .company-input{width:100%;}
+    h1{font-size:23px;}
+    .seal{width:86px;height:86px;}
+    .seal .pct{font-size:20px;}
+    .summary .cell{min-width:calc(33.333% - 1px);padding:10px 12px;}
+    .folder-tab{padding:12px 14px;}
+    .folder-body{padding:0 6px 12px;}
+    .robot{border-right:none;}
+  }
+
+  body{font-size:13.5px;font-variant-numeric:tabular-nums;}
+  .wrap{max-width:1320px;padding:28px 32px 80px;}
+  .masthead{box-shadow:0 1px 2px rgba(0,0,0,.03);}
+  .summary .cell{padding:14px 20px;}
+  .summary .num{font-size:22px;}
+
+  /* carpeta de dependencia */
+  .folder{box-shadow:0 1px 2px rgba(0,0,0,.03);border-radius:12px;}
+  .folder-tab{padding:14px 20px;}
+  .folder-tab:hover{background:#fcfbf9;}
+  .folder-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;
+        font-size:11.5px;font-weight:600;background:var(--paper);color:var(--ink-soft);white-space:nowrap;}
+  .chip .dot{margin-right:0;}
+  .chip.next{background:#fff;border:1px solid var(--line);font-weight:500;}
+  .chip.next b{color:var(--ink);font-weight:600;}
+  .chip.next.warn{border-color:var(--medio);color:var(--medio);}
+  .chip.next.bad{border-color:var(--critico);color:var(--critico);}
+
+  .folder-body{padding:0 8px 14px;}
+  table.oblig{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;}
+  table.oblig thead th{position:sticky;top:0;background:#fff;z-index:1;padding:10px 12px;
+        font-size:10.5px;letter-spacing:.08em;border-bottom:1px solid var(--line-strong);}
+  table.oblig tbody td{padding:12px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+  table.oblig tbody tr.ob-row:hover td{background:#fcfbf9;}
+  table.oblig tbody tr.ob-row.drop td{background:#fff4f2;box-shadow:inset 0 0 0 1px var(--guinda);}
+
+  .ob-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:13.5px;color:var(--ink);
+        line-height:1.35;width:100%;border:1px solid transparent;border-radius:6px;background:transparent;
+        padding:3px 6px;margin:-3px -6px;resize:none;overflow:hidden;field-sizing:content;min-height:1.4em;}
+  .ob-title:hover{border-color:var(--line);}
+  .ob-title:focus{outline:none;border-color:var(--guinda);background:#fff;}
+  .ob-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;align-items:center;}
+  .meta-input{font-family:'Public Sans',sans-serif;font-size:11.5px;color:var(--ink-soft);
+        background:var(--paper);border:1px solid transparent;border-radius:999px;padding:2px 10px;
+        width:auto;max-width:190px;text-overflow:ellipsis;field-sizing:content;min-width:60px;}
+  .meta-input:hover{border-color:var(--line-strong);}
+  .meta-input:focus{outline:none;border-color:var(--guinda);background:#fff;color:var(--ink);}
+  .meta-tag{font-size:11.5px;color:var(--ink-soft);background:var(--paper);border-radius:999px;padding:2px 10px;}
+  .meta-select{font-family:'Public Sans',sans-serif;font-size:11.5px;color:var(--ink-soft);background:var(--paper);
+        border:1px solid transparent;border-radius:999px;padding:2px 8px;max-width:170px;}
+
+  .date-block{display:flex;flex-direction:column;gap:6px;}
+  .date-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .date-lbl{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);width:62px;flex-shrink:0;}
+  .date-input{font-family:'Public Sans',sans-serif;font-size:12.5px;color:var(--ink);border:1px solid transparent;
+        border-radius:6px;background:transparent;padding:1px 4px;margin-left:-4px;width:118px;}
+  .date-input:hover{border-color:var(--line);}
+  .date-input:focus{outline:none;border-color:var(--guinda);background:#fff;}
+  .badge{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap;}
+  .badge.ok{background:var(--ok-bg);color:var(--ok);}
+  .badge.warn{background:var(--medio-bg);color:var(--medio);}
+  .badge.bad{background:var(--critico-bg);color:var(--critico);}
+  .badge.muted{background:var(--pendiente-bg);color:var(--pendiente);}
+
+  .pill{padding:5px 12px;font-size:11.5px;}
+  .link-soft{font-size:11px;color:var(--ink-soft);text-decoration:none;border-bottom:1px dotted var(--line-strong);cursor:pointer;}
+  .link-soft:hover{color:var(--guinda);border-bottom-color:var(--guinda);}
+
+  .doc-chip{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;
+        background:#fff;text-decoration:none;color:var(--ink);max-width:100%;cursor:pointer;}
+  .doc-chip:hover{border-color:var(--guinda);}
+  .doc-ico{flex-shrink:0;width:26px;height:30px;border-radius:4px;background:var(--critico-bg);color:var(--critico);
+        font-size:8.5px;font-weight:800;display:flex;align-items:center;justify-content:center;letter-spacing:.04em;}
+  .doc-name{font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+  .doc-actions{display:flex;gap:10px;margin-top:5px;}
+  .upload-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px dashed var(--line-strong);
+        border-radius:8px;font-size:11.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;background:#fff;}
+  .upload-btn:hover{border-color:var(--guinda);color:var(--guinda);}
+  .upload-btn input{display:none;}
+  .upload-hint{font-size:10.5px;color:var(--ink-soft);margin-top:4px;}
+
+  .notes-view{font-size:12px;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;
+        -webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;border-radius:6px;padding:2px 6px;margin:-2px -6px;}
+  .notes-view.expanded{-webkit-line-clamp:unset;display:block;}
+  .notes-view.editable{cursor:text;}
+  .notes-view.editable:hover{background:var(--paper);}
+  .notes-empty{color:var(--ink-soft);font-style:italic;}
+  .notes-edit{width:100%;min-height:90px;font-family:'Public Sans',sans-serif;font-size:12px;line-height:1.45;
+        border:1px solid var(--guinda);border-radius:6px;padding:6px 8px;resize:vertical;}
+  .notes-edit:focus{outline:none;}
+  .row-actions{text-align:right;}
+  .icon-btn{opacity:.35;font-size:14px;}
+  tr.ob-row:hover .icon-btn{opacity:1;}
+
+  .hist-row td{background:var(--paper) !important;}
+
+  /* panel de robots */
+  .robots{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:22px;overflow:hidden;
+        box-shadow:0 1px 2px rgba(0,0,0,.03);}
+  .robots-head{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;cursor:pointer;gap:12px;}
+  .robots-head:hover{background:#fcfbf9;}
+  .robots-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:14.5px;}
+  .robots-sub{font-size:11.5px;color:var(--ink-soft);}
+  .robots-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line);}
+  .robot{background:#fff;padding:12px 16px;}
+  .robot-name{font-weight:600;font-size:12.5px;display:flex;align-items:center;gap:7px;}
+  .robot-line{font-size:11.5px;color:var(--ink-soft);margin-top:4px;}
+  .robot-line b{color:var(--ink);font-weight:600;}
+
+  @media (max-width:900px){
+    .wrap{padding:18px 14px 60px;}
+    table.oblig{table-layout:auto;}
+  }
+  @media (max-width:760px){
+    table.oblig thead{display:none;}
+    table.oblig, table.oblig tbody{display:block;}
+    table.oblig tbody tr.ob-row{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:14px 12px;
+        border:1px solid var(--line);border-radius:10px;margin:10px 0;background:#fff;}
+    table.oblig tbody td{display:block;border:none;padding:0;}
+    table.oblig tbody td.c-title, table.oblig tbody td.c-notes{grid-column:1 / -1;}
+    table.oblig tbody td.row-actions{position:absolute;right:10px;}
+    table.oblig tbody tr.ob-row{position:relative;}
+    table.oblig tbody td::before{content:attr(data-label);display:block;font-size:9.5px;letter-spacing:.06em;
+        text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px;}
+    table.oblig tbody td.c-title::before, table.oblig tbody td.row-actions::before{display:none;}
+    table.oblig tbody tr.hist-row{display:block;}
+    .folder-right{justify-content:flex-start;}
+  }
 </style>
 </head>
 <body>
@@ -1376,6 +1520,66 @@ function exportCSV(){
   URL.revokeObjectURL(url);
 }
 
+let editingNotes = null;
+let expandedNotes = new Set();
+let robotsPanelOpen = true;
+
+function shortPerson(email){
+  if(!email) return '';
+  const local = String(email).split('@')[0];
+  return local.length > 22 ? local.slice(0,21)+'…' : local;
+}
+function dueBadge(du){
+  if(du===null) return `<span class="badge muted">sin fecha</span>`;
+  if(du<0) return `<span class="badge bad">vencida hace ${Math.abs(du)} d</span>`;
+  if(du===0) return `<span class="badge bad">vence hoy</span>`;
+  if(du<=7) return `<span class="badge bad">en ${du} d</span>`;
+  if(du<=30) return `<span class="badge warn">en ${du} d</span>`;
+  return `<span class="badge ok">en ${du} d</span>`;
+}
+function checkBadge(o){
+  if(!o.lastChecked) return `<span class="badge muted">sin verificar</span>`;
+  const since = daysUntil(o.lastChecked) * -1;
+  if(since > recheckDaysFor(o.periodicity)) return `<span class="badge bad">revisar de nuevo</span>`;
+  return `<span class="badge ok">vigente · ${since===0?'hoy':since+' d'}</span>`;
+}
+function editNotes(id){
+  editingNotes = id; render();
+  setTimeout(()=>{ const t=document.getElementById('notes-'+id); if(t){ t.focus(); t.setSelectionRange(0,0); } }, 0);
+}
+function saveNotes(id, value){
+  const o = obligations.find(x=>x.id===id);
+  editingNotes = null;
+  if(o && (o.notes||'') !== value){ o.notes = value; persistObligation(o); }
+  render();
+}
+function toggleNotes(id){
+  if(expandedNotes.has(id)) expandedNotes.delete(id); else expandedNotes.add(id);
+  render();
+}
+function dropUpload(ev, id){
+  ev.preventDefault();
+  ev.currentTarget.classList.remove('drop');
+  const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+  if(f) uploadDocument(id, {files:[f]});
+}
+function folderSummary(list){
+  const c = {critico:0, urgente:0, medio:0, bajo:0, ok:0};
+  list.forEach(o=>{ if(c[o.status]!==undefined) c[o.status]++; });
+  let chips = '';
+  [['critico','crítico'],['urgente','urgente'],['medio','medio'],['bajo','bajo'],['ok','al corriente']].forEach(([k,lbl])=>{
+    if(c[k]) chips += `<span class="chip"><span class="dot ${k}"></span>${c[k]} ${lbl}</span>`;
+  });
+  const next = list.filter(o=>o.dueDate)
+                   .map(o=>({o, du:daysUntil(o.dueDate)})).filter(x=>x.du!==null && x.du>=0)
+                   .sort((a,b)=>a.du-b.du)[0];
+  if(next){
+    const cls = next.du<=7 ? 'bad' : (next.du<=30 ? 'warn' : '');
+    chips += `<span class="chip next ${cls}" title="${escapeAttr(next.o.title)}">Próximo: <b>${fmtDate(next.o.dueDate)}</b></span>`;
+  }
+  return chips;
+}
+
 function renderEntityFolder(ent, showLocation){
   const list = obligations.filter(o=>o.entity===ent.id);
   const open = openFolders.has(ent.id);
@@ -1391,123 +1595,209 @@ function renderEntityFolder(ent, showLocation){
           <div class="folder-sub">${escapeHtml(ent.sub)} · ${list.length} obligación${list.length===1?'':'es'}</div>
         </div>
       </div>
+      <div class="folder-right">${folderSummary(list)}</div>
     </div>`;
-  if(open){
-    html += `<div class="folder-body">`;
-    if(docUploadError){
-      html += `<div style="background:var(--vencido-bg);color:var(--vencido);padding:8px 12px;border-radius:var(--radius);font-size:12px;margin-bottom:12px;">${escapeHtml(docUploadError)}</div>`;
-    }
-    const visible = list.filter(o=>!activeFilter || o.status===activeFilter);
-    if(list.length===0){
-      html += `<div class="empty-note">Sin obligaciones registradas todavía.</div>`;
-    } else if(visible.length===0){
-      html += `<div class="empty-note">Ninguna obligación de esta dependencia coincide con el filtro activo.</div>`;
-    } else {
-      html += `<table><thead><tr>
-        <th style="width:${showLocation?'16':'28'}%">Concepto</th>
-        ${showLocation ? `<th style="width:7%">Estado</th><th style="width:7%">Ciudad</th><th style="width:12%">Edificio/Proyecto</th>` : ''}
-        <th style="width:6%">Periodicidad</th>
-        <th style="width:${showLocation?'6':'7'}%">Próxima fecha</th>
-        <th style="width:${showLocation?'7':'8'}%">Última verificación</th>
-        <th style="width:${showLocation?'10':'13'}%">Responsable</th>
-        <th style="width:${showLocation?'7':'8'}%">Estatus</th>
-        <th style="width:${showLocation?'8':'9'}%">Evidencia (PDF)</th>
-        <th style="width:${showLocation?'11':'17'}%">Notas</th>
-        <th style="width:4%"></th>
+  if(!open){ html += `</div>`; return html; }
+
+  html += `<div class="folder-body">`;
+  if(docUploadError){
+    html += `<div style="background:var(--vencido-bg);color:var(--vencido);padding:8px 12px;border-radius:var(--radius);font-size:12px;margin:12px 12px 4px;">${escapeHtml(docUploadError)}</div>`;
+  }
+  const visible = list.filter(o=>!activeFilter || o.status===activeFilter);
+  if(list.length===0){
+    html += `<div class="empty-note">Sin obligaciones registradas todavía.</div>`;
+  } else if(visible.length===0){
+    html += `<div class="empty-note">Ninguna obligación de esta dependencia coincide con el filtro activo.</div>`;
+  } else {
+    html += `<table class="oblig"><colgroup>
+        <col style="width:31%"><col style="width:19%"><col style="width:11%"><col style="width:15%"><col><col style="width:36px">
+      </colgroup><thead><tr>
+        <th>Obligación</th><th>Fechas</th><th>Estatus</th><th>Evidencia</th><th>Notas</th><th></th>
       </tr></thead><tbody>`;
-      visible.forEach(o=>{
-        const du = daysUntil(o.dueDate);
-        let dueHint = '';
-        if(du!==null){
-          if(du<0) dueHint = `<div style="font-size:10px;color:var(--vencido);font-family:'Public Sans',sans-serif;">${Math.abs(du)}d vencido</div>`;
-          else if(du<=14) dueHint = `<div style="font-size:10px;color:var(--proceso);font-family:'Public Sans',sans-serif;">en ${du}d</div>`;
-        }
-        const recheckLimit = recheckDaysFor(o.periodicity);
-        let checkHint = '';
-        if(!o.lastChecked){
-          checkHint = `<div style="font-size:10px;color:var(--pendiente);font-family:'Public Sans',sans-serif;">sin verificar</div>`;
+    visible.forEach(o=>{
+      const canUploadHere = isAdmin || (o.responsible && o.responsible === currentUserEmail && !o.documentUrl);
+      const canRemoveHere = isAdmin;
+      const ed = isAdmin;
+      const du = daysUntil(o.dueDate);
+      const dropAttrs = canUploadHere
+        ? `ondragover="event.preventDefault(); this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="dropUpload(event,'${o.id}')"`
+        : '';
+
+      // --- Obligación: título + periodicidad + responsable (+ ubicación) ---
+      let meta = '';
+      if(ed){
+        meta += `<input class="meta-input" title="Periodicidad" placeholder="Periodicidad" value="${escapeAttr(o.periodicity)}" onchange="updateField('${o.id}','periodicity',this.value)">`;
+        meta += `<input class="meta-input" title="${escapeAttr(o.responsible||'Responsable')}" placeholder="Responsable (correo)" value="${escapeAttr(o.responsible)}" onchange="updateField('${o.id}','responsible',this.value)">`;
+      } else {
+        if(o.periodicity) meta += `<span class="meta-tag">${escapeHtml(o.periodicity)}</span>`;
+        if(o.responsible) meta += `<span class="meta-tag" title="${escapeAttr(o.responsible)}">👤 ${escapeHtml(shortPerson(o.responsible))}</span>`;
+      }
+      if(showLocation){
+        if(ed){
+          meta += `<select class="meta-select" title="Estado" onchange="updateField('${o.id}','state',this.value); render();">
+              <option value="">Estado</option>
+              ${Object.keys(STATE_CITY_MAP).map(x=>`<option value="${escapeAttr(x)}" ${o.state===x?'selected':''}>${escapeHtml(x)}</option>`).join('')}
+            </select>
+            <select class="meta-select" title="Ciudad" onchange="updateField('${o.id}','city',this.value); render();">
+              <option value="">Ciudad</option>
+              ${(STATE_CITY_MAP[o.state]||[]).map(x=>`<option value="${escapeAttr(x)}" ${o.city===x?'selected':''}>${escapeHtml(x)}</option>`).join('')}
+            </select>
+            <select class="meta-select" title="Edificio/Proyecto" onchange="updateField('${o.id}','building',this.value)">
+              <option value="">Edificio/Proyecto</option>
+              ${((BUILDING_MAP[o.state]||{})[o.city]||[]).map(x=>`<option value="${escapeAttr(x)}" ${o.building===x?'selected':''}>${escapeHtml(x)}</option>`).join('')}
+            </select>`;
         } else {
-          const sinceChecked = daysUntil(o.lastChecked) * -1;
-          if(sinceChecked > recheckLimit){
-            checkHint = `<div style="font-size:10px;color:var(--vencido);font-family:'Public Sans',sans-serif;">revisar de nuevo</div>`;
-          } else {
-            checkHint = `<div style="font-size:10px;color:var(--ok);font-family:'Public Sans',sans-serif;">vigente (${sinceChecked}d)</div>`;
-          }
+          const loc = [o.state,o.city,o.building].filter(Boolean).map(escapeHtml).join(' · ');
+          if(loc) meta += `<span class="meta-tag">📍 ${loc}</span>`;
         }
-        const canUploadHere = isAdmin || (o.responsible && o.responsible === currentUserEmail && !o.documentUrl);
-        const canRemoveHere = isAdmin;
-        const fieldsEditable = isAdmin;
-        html += `<tr>
-          <td data-label="Concepto">${fieldsEditable ? `<input class="field" value="${escapeAttr(o.title)}" onchange="updateField('${o.id}','title',this.value)">` : escapeHtml(o.title)}</td>
-          ${showLocation ? `
-          <td data-label="Estado">${fieldsEditable ? `<select style="border:1px solid var(--line-strong);border-radius:var(--radius);padding:5px 6px;font-family:'Public Sans',sans-serif;font-size:12.5px;width:100%;" onchange="updateField('${o.id}','state',this.value); render();">
-              <option value="">—</option>
-              ${Object.keys(STATE_CITY_MAP).map(s=>`<option value="${escapeAttr(s)}" ${o.state===s?'selected':''}>${escapeHtml(s)}</option>`).join('')}
-            </select>` : (escapeHtml(o.state)||'—')}</td>
-          <td data-label="Ciudad">${fieldsEditable ? `<select style="border:1px solid var(--line-strong);border-radius:var(--radius);padding:5px 6px;font-family:'Public Sans',sans-serif;font-size:12.5px;width:100%;" onchange="updateField('${o.id}','city',this.value); render();">
-              <option value="">—</option>
-              ${(STATE_CITY_MAP[o.state]||[]).map(c=>`<option value="${escapeAttr(c)}" ${o.city===c?'selected':''}>${escapeHtml(c)}</option>`).join('')}
-            </select>` : (escapeHtml(o.city)||'—')}</td>
-          <td data-label="Edificio/Proyecto">${fieldsEditable ? `<select style="border:1px solid var(--line-strong);border-radius:var(--radius);padding:5px 6px;font-family:'Public Sans',sans-serif;font-size:12.5px;width:100%;" onchange="updateField('${o.id}','building',this.value)">
-              <option value="">—</option>
-              ${((BUILDING_MAP[o.state]||{})[o.city]||[]).map(b=>`<option value="${escapeAttr(b)}" ${o.building===b?'selected':''}>${escapeHtml(b)}</option>`).join('')}
-            </select>` : (escapeHtml(o.building)||'—')}</td>
-          ` : ''}
-          <td data-label="Periodicidad">${fieldsEditable ? `<input class="field" value="${escapeAttr(o.periodicity)}" onchange="updateField('${o.id}','periodicity',this.value)">` : escapeHtml(o.periodicity)}</td>
-          <td data-label="Próxima fecha">
-            ${fieldsEditable ? `<input type="date" class="field field-date" value="${o.dueDate||''}" onchange="updateField('${o.id}','dueDate',this.value); render();">` : `<span class="field-date">${fmtDate(o.dueDate)}</span>`}
-            ${dueHint}
-          </td>
-          <td data-label="Última verificación">
-            ${fieldsEditable ? `<input type="date" class="field field-date" value="${o.lastChecked||''}" onchange="updateField('${o.id}','lastChecked',this.value); render();">` : `<span class="field-date">${fmtDate(o.lastChecked)}</span>`}
-            ${checkHint}
-          </td>
-          <td data-label="Responsable">${fieldsEditable ? `<input class="field" placeholder="correo@empresa.com" value="${escapeAttr(o.responsible)}" onchange="updateField('${o.id}','responsible',this.value)">` : (escapeHtml(o.responsible)||'—')}</td>
-          <td data-label="Estatus">
-            ${isAdmin ? `<span class="pill ${o.status}" onclick="cycleStatus('${o.id}')">${STATUS_LABEL[o.status]}</span>` : `<span class="pill ${o.status}" style="cursor:default;">${STATUS_LABEL[o.status]}</span>`}
-            <div style="margin-top:4px;"><a href="#" onclick="toggleStatusHistory('${o.id}'); return false;" style="font-size:10.5px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;">${statusHistoryOpen.has(o.id)?'Ocultar histórico':'Ver histórico'}</a></div>
-          </td>
-          <td data-label="Evidencia (PDF)">
-            ${o.documentUrl
-              ? `<div style="display:flex;flex-direction:column;gap:4px;">
-                   <a href="#" onclick="viewDocument('${escapeAttr(o.documentUrl)}'); return false;" style="font-size:12px;color:var(--guinda);text-decoration:underline;word-break:break-all;cursor:pointer;">📄 ${escapeHtml(o.documentName||'Ver PDF')}</a>
-                   ${canRemoveHere ? `<a href="#" onclick="removeDocument('${o.id}'); return false;" style="font-size:11px;color:var(--ink-soft);">Quitar</a>` : ''}
-                 </div>`
-              : (canUploadHere
-                  ? `<input type="file" accept="application/pdf" style="font-size:11px;max-width:140px;" onchange="uploadDocument('${o.id}', this)">`
-                  : `<span style="font-size:11px;color:var(--ink-soft);">—</span>`)
-            }
-          </td>
-          <td data-label="Notas">${fieldsEditable ? `<textarea class="field" rows="1" onchange="updateField('${o.id}','notes',this.value)">${escapeHtml(o.notes)}</textarea>` : `<span style="font-size:12.5px;">${escapeHtml(o.notes)||'—'}</span>`}</td>
-          <td class="row-actions">${isAdmin ? `<button class="icon-btn" title="Eliminar" onclick="deleteObligation('${o.id}')">✕</button>` : ''}</td>
-        </tr>`;
-        if(statusHistoryOpen.has(o.id)){
-          const colspan = showLocation ? 12 : 9;
-          const hist = statusHistoryData[o.id];
-          html += `<tr><td colspan="${colspan}" style="background:var(--paper);padding:10px 14px;">`;
-          if(!hist){
-            html += `<span style="font-size:12px;color:var(--ink-soft);">Cargando histórico…</span>`;
-          } else if(hist.length===0){
-            html += `<span style="font-size:12px;color:var(--ink-soft);">Sin cambios de estatus registrados todavía (el histórico empieza a llenarse desde ahora).</span>`;
-          } else {
-            html += `<div style="font-size:11px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Histórico de estatus</div>`;
-            html += `<table style="max-width:480px;"><tbody>`;
-            hist.forEach(h=>{
-              const dt = new Date(h.changed_at);
-              html += `<tr>
-                <td style="padding:3px 10px 3px 0;"><span class="pill ${h.status}" style="cursor:default;">${STATUS_LABEL[h.status]||h.status}</span></td>
-                <td style="padding:3px 10px;font-size:11.5px;color:var(--ink-soft);">${dt.toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</td>
-                <td style="padding:3px 0;font-size:11.5px;color:var(--ink-soft);">${escapeHtml(h.changed_by||'—')}</td>
-              </tr>`;
-            });
-            html += `</tbody></table>`;
-          }
-          html += `</td></tr>`;
+      }
+      const titleHtml = ed
+        ? `<textarea class="ob-title" rows="1" onchange="updateField('${o.id}','title',this.value)">${escapeHtml(o.title)}</textarea>`
+        : `<div class="ob-title" style="margin:0;padding:0;">${escapeHtml(o.title)}</div>`;
+
+      // --- Fechas ---
+      const dueInput = ed
+        ? `<input type="date" class="date-input" value="${o.dueDate||''}" onchange="updateField('${o.id}','dueDate',this.value); render();">`
+        : `<span>${fmtDate(o.dueDate)}</span>`;
+      const chkInput = ed
+        ? `<input type="date" class="date-input" value="${o.lastChecked||''}" onchange="updateField('${o.id}','lastChecked',this.value); render();">`
+        : `<span>${fmtDate(o.lastChecked)}</span>`;
+
+      // --- Evidencia ---
+      let evid;
+      if(o.documentUrl){
+        evid = `<a class="doc-chip" title="${escapeAttr(o.documentName||'Ver PDF')}" onclick="viewDocument('${escapeAttr(o.documentUrl)}'); return false;" href="#">
+                  <span class="doc-ico">PDF</span><span class="doc-name">${escapeHtml(o.documentName||'Ver PDF')}</span></a>
+                <div class="doc-actions">
+                  <a class="link-soft" onclick="viewDocument('${escapeAttr(o.documentUrl)}'); return false;" href="#">Ver</a>
+                  ${canUploadHere ? `<label class="link-soft">Reemplazar<input type="file" accept="application/pdf,.pdf" style="display:none" onchange="uploadDocument('${o.id}', this)"></label>` : ''}
+                  ${canRemoveHere ? `<a class="link-soft" onclick="removeDocument('${o.id}'); return false;" href="#">Quitar</a>` : ''}
+                </div>`;
+      } else if(canUploadHere){
+        evid = `<label class="upload-btn">⬆ Subir PDF<input type="file" accept="application/pdf,.pdf" onchange="uploadDocument('${o.id}', this)"></label>
+                <div class="upload-hint">o arrástralo a la fila</div>`;
+      } else {
+        evid = `<span class="badge muted">sin evidencia</span>`;
+      }
+
+      // --- Notas ---
+      let notes;
+      if(ed && editingNotes===o.id){
+        notes = `<textarea id="notes-${o.id}" class="notes-edit" onblur="saveNotes('${o.id}', this.value)">${escapeHtml(o.notes)}</textarea>`;
+      } else {
+        const txt = (o.notes||'').trim();
+        const long = txt.length > 140;
+        const exp = expandedNotes.has(o.id);
+        notes = `<div class="notes-view ${exp?'expanded':''} ${ed?'editable':''}" ${ed?`onclick="editNotes('${o.id}')" title="Clic para editar"`:''}>${txt ? escapeHtml(txt) : `<span class="notes-empty">${ed?'Agregar nota…':'—'}</span>`}</div>
+          ${long ? `<a class="link-soft" href="#" onclick="toggleNotes('${o.id}'); return false;">${exp?'ver menos':'ver más'}</a>` : ''}`;
+      }
+
+      html += `<tr class="ob-row" ${dropAttrs}>
+        <td class="c-title" data-label="Obligación">${titleHtml}<div class="ob-meta">${meta}</div></td>
+        <td data-label="Fechas"><div class="date-block">
+            <div class="date-line"><span class="date-lbl">Vence</span>${dueInput}</div>
+            <div class="date-line" style="padding-left:68px;margin-top:-3px;">${dueBadge(du)}</div>
+            <div class="date-line"><span class="date-lbl">Verificada</span>${chkInput}</div>
+            <div class="date-line" style="padding-left:68px;margin-top:-3px;">${checkBadge(o)}</div>
+        </div></td>
+        <td data-label="Estatus">
+          ${isAdmin ? `<span class="pill ${o.status}" title="Clic para cambiar" onclick="cycleStatus('${o.id}')">${STATUS_LABEL[o.status]}</span>` : `<span class="pill ${o.status}" style="cursor:default;">${STATUS_LABEL[o.status]}</span>`}
+          <div style="margin-top:8px;"><a class="link-soft" href="#" onclick="toggleStatusHistory('${o.id}'); return false;">${statusHistoryOpen.has(o.id)?'Ocultar histórico':'Histórico'}</a></div>
+        </td>
+        <td data-label="Evidencia">${evid}</td>
+        <td class="c-notes" data-label="Notas">${notes}</td>
+        <td class="row-actions">${isAdmin ? `<button class="icon-btn" title="Eliminar obligación" onclick="deleteObligation('${o.id}')">✕</button>` : ''}</td>
+      </tr>`;
+
+      if(statusHistoryOpen.has(o.id)){
+        const hist = statusHistoryData[o.id];
+        html += `<tr class="hist-row"><td colspan="6" style="padding:12px 16px;">`;
+        if(!hist){
+          html += `<span style="font-size:12px;color:var(--ink-soft);">Cargando histórico…</span>`;
+        } else if(hist.length===0){
+          html += `<span style="font-size:12px;color:var(--ink-soft);">Sin cambios de estatus registrados todavía.</span>`;
+        } else {
+          html += `<div style="font-size:10.5px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">Histórico de estatus</div>
+                   <div style="display:flex;flex-direction:column;gap:6px;">`;
+          hist.forEach(h=>{
+            const dt = new Date(h.changed_at);
+            html += `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+                <span class="pill ${h.status}" style="cursor:default;">${STATUS_LABEL[h.status]||h.status}</span>
+                <span style="font-size:11.5px;color:var(--ink-soft);">${dt.toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</span>
+                <span style="font-size:11.5px;color:var(--ink-soft);">${escapeHtml(h.changed_by||'—')}</span>
+              </div>`;
+          });
+          html += `</div>`;
         }
-      });
-      html += `</tbody></table>`;
-    }
-    if(isAdmin) html += `<button class="small add-row-btn" onclick="addObligation('${ent.id}')">+ Agregar obligación</button>`;
+        html += `</td></tr>`;
+      }
+    });
+    html += `</tbody></table>`;
+  }
+  if(isAdmin) html += `<div style="padding:12px 12px 0;"><button class="small" onclick="addObligation('${ent.id}')">+ Agregar obligación</button></div>`;
+  html += `</div></div>`;
+  return html;
+}
+
+// ===== Panel "Estado de los robots" =====
+// Se arma con lo que los robots dejan en el dashboard: la fecha y hora de su
+// última corrida queda escrita en las notas ("... por el robot ..., dd/mm/aaaa hh:mm").
+const ROBOTS = [
+  {name:'Opinión SAT (32-D)', entity:'sat', match:/32-?D|opini/i, every:'Lunes 7:00 a.m.', maxDays:8, next:{type:'weekly', dow:1, h:7, m:0}},
+  {name:'Opinión IMSS', entity:'imss', match:/opini/i, every:'Lunes a viernes 7:10 a.m.', maxDays:4, next:{type:'weekdays', h:7, m:10}},
+  {name:'Vigencia e.firma y CSD', entity:'sat', match:/firma|CSD|sello|timbrado/i, every:'Lunes 7:20 a.m.', maxDays:8, next:{type:'weekly', dow:1, h:7, m:20}},
+  {name:'Constancia de Situación Fiscal', entity:'sat', match:/situaci[oó]n fiscal|CSF/i, every:'Día 1, 8:30 a.m.', maxDays:33, next:{type:'monthly', days:[1], h:8, m:30}},
+  {name:'Declaraciones mensuales', entity:'sat', match:/mensual/i, every:'Días 18 y 26, 8:05 a.m.', maxDays:24, next:{type:'monthly', days:[18,26], h:8, m:5}},
+  {name:'DIOT', entity:'sat', match:/DIOT/i, every:'Días 2 y 25, 8:15 a.m.', maxDays:25, next:{type:'monthly', days:[2,25], h:8, m:15}},
+];
+function nextRunDate(spec){
+  const now = new Date();
+  for(let i=0;i<70;i++){
+    const d = new Date(now); d.setDate(now.getDate()+i); d.setHours(spec.h, spec.m, 0, 0);
+    if(d <= now) continue;
+    const dow = d.getDay();
+    if(spec.type==='weekly' && dow===spec.dow) return d;
+    if(spec.type==='weekdays' && dow>=1 && dow<=5) return d;
+    if(spec.type==='monthly' && spec.days.includes(d.getDate())) return d;
+  }
+  return null;
+}
+function lastRobotRun(o){
+  const m = /por el robot[^)]*?(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})\)/.exec(o.notes||'');
+  if(!m) return null;
+  return new Date(+m[3], +m[2]-1, +m[1], +m[4], +m[5]);
+}
+function renderRobotsPanel(){
+  const rows = ROBOTS.map(r=>{
+    const cands = obligations.filter(o=>o.entity===r.entity && r.match.test(o.title||''));
+    const o = cands.find(x=>lastRobotRun(x)) || cands[0];
+    const last = o ? lastRobotRun(o) : null;
+    let state, cls;
+    if(!o){ state='Sin obligación en el dashboard'; cls='muted'; }
+    else if(!last){ state='Sin corridas registradas'; cls='muted'; }
+    else if((Date.now()-last.getTime())/86400000 > r.maxDays){ state='Atrasado'; cls='warn'; }
+    else { state='Al día'; cls='ok'; }
+    const statusTxt = o ? `<span class="pill ${o.status}" style="cursor:default;padding:1px 8px;font-size:10.5px;">${STATUS_LABEL[o.status]}</span>` : '';
+    const nx = nextRunDate(r.next);
+    return {r, o, last, state, cls, statusTxt, nx};
+  });
+  const ok = rows.filter(x=>x.cls==='ok').length;
+  let html = `<div class="robots">
+    <div class="robots-head" onclick="robotsPanelOpen=!robotsPanelOpen; render();">
+      <div><div class="robots-title">Estado de los robots</div>
+        <div class="robots-sub">${ok} de ${rows.length} al día · se actualiza con cada corrida</div></div>
+      <span class="caret ${robotsPanelOpen?'open':''}">▸</span>
+    </div>`;
+  if(robotsPanelOpen){
+    html += `<div class="robots-grid">`;
+    rows.forEach(x=>{
+      html += `<div class="robot">
+        <div class="robot-name"><span class="dot ${x.cls==='ok'?'ok':(x.cls==='warn'?'urgente':'')}" style="${x.cls==='muted'?'background:var(--pendiente)':''}"></span>${escapeHtml(x.r.name)}</div>
+        <div class="robot-line">Última corrida: <b>${x.last ? x.last.toLocaleString('es-MX',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) : '—'}</b> · <span class="badge ${x.cls}">${x.state}</span></div>
+        <div class="robot-line">Resultado: ${x.statusTxt || '—'}</div>
+        <div class="robot-line">Siguiente: <b>${x.nx ? x.nx.toLocaleString('es-MX',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) : '—'}</b></div>
+      </div>`;
+    });
     html += `</div>`;
   }
   html += `</div>`;
@@ -1567,6 +1857,8 @@ function renderCategoryView(category){
   });
   html += `</div>`;
 
+  if(category==='fiscal') html += renderRobotsPanel();
+
   // toolbar
   html += `<div class="toolbar">
     <div style="font-family:'Public Sans',sans-serif;font-size:11px;color:var(--ink-soft);">
@@ -1585,7 +1877,7 @@ function renderCategoryView(category){
     });
   }
 
-  html += `<footer>Datos guardados de forma privada en tu cuenta · Haz clic en un estatus para cambiarlo</footer>`;
+  html += `<footer>Datos guardados de forma privada · Clic en un estatus para cambiarlo · Arrastra un PDF a una fila para adjuntarlo</footer>`;
 
   return html;
 }
@@ -2083,156 +2375,4 @@ function renderHistoryView(){
     <div class="masthead-left">
       <div class="eyebrow">Archivo histórico</div>
       <h1>Historial de Documentos</h1>
-      <div class="meta-row">${filtered.length} de ${allDocuments.length} documento${allDocuments.length===1?'':'s'} · agrupados por dependencia</div>
-    </div>
-  </div>`;
-
-  // filtros
-  html += `<div class="folder"><div class="folder-body" style="padding-top:16px;">
-    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
-      <div>
-        <label style="display:block;font-size:11px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;">Dependencia</label>
-        <select onchange="setHistoryFilter('entity', this.value)" style="border:1px solid var(--line-strong);border-radius:var(--radius);padding:8px 10px;font-family:'Public Sans',sans-serif;font-size:13px;">
-          <option value="">Todas</option>
-          ${ENTITY_DEFS.map(e=>`<option value="${e.id}" ${historyFilters.entity===e.id?'selected':''}>${escapeHtml(e.name)}</option>`).join('')}
-        </select>
-      </div>
-      <div>
-        <label style="display:block;font-size:11px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;">Mes</label>
-        <select onchange="setHistoryFilter('month', this.value)" style="border:1px solid var(--line-strong);border-radius:var(--radius);padding:8px 10px;font-family:'Public Sans',sans-serif;font-size:13px;">
-          <option value="">Todos</option>
-          ${MONTHS.map((m,i)=>{ const mm=String(i+1).padStart(2,'0'); return `<option value="${mm}" ${historyFilters.month===mm?'selected':''}>${m}</option>`; }).join('')}
-        </select>
-      </div>
-      <div>
-        <label style="display:block;font-size:11px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;">Año</label>
-        <select onchange="setHistoryFilter('year', this.value)" style="border:1px solid var(--line-strong);border-radius:var(--radius);padding:8px 10px;font-family:'Public Sans',sans-serif;font-size:13px;">
-          <option value="">Todos</option>
-          ${yearsInData.map(y=>`<option value="${y}" ${historyFilters.year===y?'selected':''}>${y}</option>`).join('')}
-        </select>
-      </div>
-      <div style="flex:1;min-width:180px;">
-        <label style="display:block;font-size:11px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;">Buscar</label>
-        <input type="text" value="${escapeAttr(historyFilters.search)}" placeholder="Nombre de archivo o concepto…" onchange="setHistoryFilter('search', this.value)" style="border:1px solid var(--line-strong);border-radius:var(--radius);padding:8px 10px;font-family:'Public Sans',sans-serif;font-size:13px;width:100%;">
-      </div>
-      <button onclick="clearHistoryFilters()">Limpiar filtros</button>
-    </div>
-  </div></div>`;
-
-  // agrupado por dependencia
-  ENTITY_DEFS.forEach(ent=>{
-    const docs = filtered.filter(d=>d.entity===ent.id);
-    if(historyFilters.entity && historyFilters.entity !== ent.id) return; // si hay filtro de dependencia, solo muestra esa
-    const open = historyOpenEntities.has(ent.id);
-    html += `<div class="folder">
-      <div class="folder-tab" onclick="toggleHistoryEntity('${ent.id}')">
-        <div class="folder-tab-left">
-          <span class="caret ${open?'open':''}">▸</span>
-          <div class="stamp st-gray">${docs.length}</div>
-          <div>
-            <div class="folder-name">${escapeHtml(ent.name)}</div>
-            <div class="folder-sub">${docs.length} documento${docs.length===1?'':'s'} en el historial</div>
-          </div>
-        </div>
-      </div>`;
-    if(open){
-      html += `<div class="folder-body">`;
-      if(docs.length===0){
-        html += `<div class="empty-note">Sin documentos en el historial para esta dependencia (con los filtros actuales).</div>`;
-      } else {
-        html += `<table><thead><tr>
-          <th style="width:15%">Subido</th>
-          <th style="width:38%">Concepto</th>
-          <th style="width:37%">Archivo</th>
-          <th style="width:10%"></th>
-        </tr></thead><tbody>`;
-        docs.forEach(d=>{
-          const dt = new Date(d.uploaded_at);
-          html += `<tr>
-            <td data-label="Subido">${dt.toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</td>
-            <td data-label="Concepto">${escapeHtml(d.obligation_title||'—')}</td>
-            <td data-label="Archivo"><a href="#" onclick="viewDocument('${escapeAttr(d.document_url)}'); return false;" style="color:var(--guinda);text-decoration:underline;word-break:break-all;cursor:pointer;">📄 ${escapeHtml(d.document_name)}</a></td>
-            <td class="row-actions">${isAdmin ? `<button class="icon-btn" title="Eliminar del historial" onclick="deleteHistoryDocument('${d.id}')">✕</button>` : ''}</td>
-          </tr>`;
-        });
-        html += `</tbody></table>`;
-      }
-      html += `</div>`;
-    }
-    html += `</div>`;
-  });
-
-  return html;
-}
-
-function render(){
-  const app = document.getElementById('app');
-  if(!isAdmin && (currentView==='entities' || currentView==='settings')) currentView = 'fiscal';
-
-  const navItems = [
-    ...CATEGORIES.map(c=>({key:c.key, label:c.label})),
-    {key:'overview', label:'Resumen General'},
-    {key:'semaforo', label:'Semáforo'},
-    {key:'reports', label:'Reportes'},
-    {key:'history', label:'Historial'},
-  ];
-  if(isAdmin){
-    navItems.push({key:'entities', label:'Dependencias'});
-    navItems.push({key:'settings', label:'Ajustes generales'});
-  }
-  let sidebarHtml = `
-    <div class="sidebar-brand">
-      <img class="sidebar-logo" src="data:image/png;base64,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" alt="LUMINA">
-      <div class="sidebar-eyebrow">Compliance-Lumina</div>
-    </div>
-    <nav class="sidebar-nav">`;
-  navItems.forEach(item=>{
-    sidebarHtml += `<button class="nav-item ${currentView===item.key?'active':''}" onclick="setView('${item.key}')">${item.label}</button>`;
-  });
-  sidebarHtml += `</nav>`;
-  sidebarHtml += `<div class="sidebar-user">${escapeHtml(currentUserEmail)}<br><span style="text-transform:uppercase;letter-spacing:.05em;font-size:10px;color:var(--guinda);font-weight:700;">${isAdmin?'Administrador':'Responsable'}</span><br><a href="#" onclick="openChangePassword(); return false;">Cambiar contraseña</a> · <a href="#" onclick="handleLogout(); return false;">Cerrar sesión</a></div>`;
-
-  let mainHtml;
-  const categoryKeys = CATEGORIES.map(c=>c.key);
-  if(currentView === 'entities') mainHtml = renderEntitiesView();
-  else if(currentView === 'settings') mainHtml = renderSettingsView();
-  else if(currentView === 'reports') mainHtml = renderReportsView();
-  else if(currentView === 'history') mainHtml = renderHistoryView();
-  else if(currentView === 'semaforo') mainHtml = renderSemaforoView();
-  else if(currentView === 'overview') mainHtml = renderOverviewView();
-  else if(categoryKeys.includes(currentView)) mainHtml = renderCategoryView(currentView);
-  else mainHtml = renderCategoryView('fiscal');
-
-  app.innerHTML = `<div class="shell"><nav class="sidebar">${sidebarHtml}</nav><div class="wrap">${mainHtml}</div></div>`;
-
-  if(currentView === 'reports') initReportsCharts();
-
-  const companyInput = document.getElementById('companyInput');
-  if(companyInput){
-    companyInput.addEventListener('change', (e)=>{
-      companyName = e.target.value || 'Mi Empresa';
-      saveCompany();
-      render();
-    });
-  }
-  const settingsCompanyInput = document.getElementById('settingsCompanyInput');
-  if(settingsCompanyInput){
-    settingsCompanyInput.addEventListener('change', (e)=>{
-      companyName = e.target.value || 'Mi Empresa';
-      saveCompany();
-      render();
-    });
-  }
-}
-
-function escapeHtml(s){
-  return (s||'').replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-}
-function escapeAttr(s){
-  return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
-
-initAuth();
-</script>
-</body>
-</html>
+      <div class="meta-row">${filtered.length} de ${allDocuments.length} do
