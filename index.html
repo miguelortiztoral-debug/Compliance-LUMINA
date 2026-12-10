@@ -792,7 +792,9 @@ async function uploadDocument(id, inputEl){
   const file = inputEl.files && inputEl.files[0];
   if(!file) return;
   docUploadError = '';
-  if(file.type !== 'application/pdf'){
+  // Algunos equipos no informan el tipo del archivo: aceptamos también por extensión.
+  const esPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+  if(!esPdf){
     docUploadError = 'Solo se aceptan archivos PDF.';
     render();
     return;
@@ -804,8 +806,15 @@ async function uploadDocument(id, inputEl){
   }
   const o = obligations.find(x=>x.id===id);
   if(!o) return;
-  const path = `${id}/${Date.now()}-${file.name}`;
-  const { error: upErr } = await supabaseClient.storage.from('compliance-docs').upload(path, file, { upsert:true });
+  // El almacenamiento no acepta acentos, ñ, espacios ni símbolos en la ruta:
+  // guardamos una versión "limpia" del nombre y conservamos el original para mostrarlo.
+  const nombreLimpio = (file.name || 'documento.pdf')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^A-Za-z0-9._-]+/g, '_').replace(/_+/g, '_').replace(/^_|_(?=\.pdf$)/gi, '')
+    .slice(-120) || 'documento.pdf';
+  const path = `${id}/${Date.now()}-${nombreLimpio}`;
+  const { error: upErr } = await supabaseClient.storage.from('compliance-docs')
+    .upload(path, file, { upsert:true, contentType:'application/pdf' });
   if(upErr){ docUploadError = 'No se pudo subir el PDF: ' + upErr.message; render(); return; }
   // Guardamos solo la ruta interna (no una URL pública): el bucket es privado
   // y las ligas para verlo se generan al vuelo, con vigencia corta.
