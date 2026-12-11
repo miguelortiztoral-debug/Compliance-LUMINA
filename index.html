@@ -525,6 +525,31 @@
 
   @media (max-width:1100px){ .viz-grid{grid-template-columns:1fr 1fr;} .viz-grid .viz-card:first-child{grid-column:1 / -1;} .banner-art{display:none;} }
   @media (max-width:700px){ .viz-grid{grid-template-columns:1fr;} .thumb-pop{display:none !important;} }
+
+  /* ===================== MULTIEMPRESA 2026-12 ===================== */
+  .company-switch{margin:4px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;}
+  .company-switch label{display:block;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .company-switch select{width:100%;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:13px;color:var(--ink);border:none;background:transparent;padding:2px 0;cursor:pointer;}
+  .company-switch select:focus{outline:none;}
+  .company-rfc{font-size:10.5px;color:var(--ink-soft);margin-top:2px;}
+  .co-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-bottom:16px;}
+  .co-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;transition:border-color .15s, box-shadow .15s, transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.03);}
+  .co-card:hover{border-color:var(--guinda);box-shadow:0 6px 18px rgba(239,123,112,.15);transform:translateY(-1px);}
+  .co-top{display:flex;gap:12px;align-items:center;}
+  .co-name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .co-rfc{font-size:11px;color:var(--ink-soft);margin-top:2px;}
+  .co-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;min-height:24px;}
+  .co-foot{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--ink-soft);margin-top:12px;padding-top:10px;border-top:1px solid var(--line);}
+  .co-foot b{color:var(--ink);}
+  table.heat{border-collapse:separate;border-spacing:4px;width:100%;min-width:420px;}
+  table.heat th{font-size:10.5px;font-weight:600;color:var(--ink-soft);text-align:center;padding:2px 4px;letter-spacing:.02em;text-transform:none;border:none;background:none;}
+  table.heat tbody th{text-align:left;color:var(--ink);font-size:12px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;}
+  table.heat td{padding:0;border:none;}
+  .heat-cell{border-radius:7px;text-align:center;font-weight:700;font-size:12px;padding:9px 4px;transition:transform .12s;}
+  .heat-cell[onclick]:hover{transform:scale(1.06);}
+  .heat-key{display:inline-block;width:12px;height:12px;border-radius:3px;}
+  .template-offer{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:#fff;border:1px dashed var(--guinda);border-radius:12px;padding:18px 20px;margin-bottom:18px;}
+  @media (max-width:900px){ .company-switch{margin:8px 0;} }
 </style>
 </head>
 <body>
@@ -788,6 +813,13 @@ const STATUS_ORDER = ['critico','urgente','medio','bajo','ok'];
 const STATUS_LABEL = {critico:'Crítico', urgente:'Urgente', medio:'Medio', bajo:'Bajo', ok:'Al corriente'};
 
 let obligations = [];
+// ---- Multiempresa ----
+let allObligations = [];
+let allDocumentsAll = [];
+let companies = [];
+let companiesReady = false;
+let currentCompany = (()=>{ try{ return localStorage.getItem('lumina_company') || 'lumina'; }catch(e){ return 'lumina'; } })();
+const DEFAULT_COMPANY = {id:'lumina', name:'MEXSTAYS LUMINA S.A.P.I. de C.V.', rfc:'MLU210715R51', has_workers:true, sort_order:1};
 let companyName = 'MEXSTAYS LUMINA S.A.P.I. de C.V.';
 let activeFilter = null;
 let openFolders = new Set();
@@ -807,7 +839,8 @@ function fromDb(row){
     responsible: row.responsible, status: row.status, notes: row.notes,
     dueDate: row.due_date, lastChecked: row.last_checked,
     documentUrl: row.document_url, documentName: row.document_name,
-    state: row.state, city: row.city, building: row.building
+    state: row.state, city: row.city, building: row.building,
+    companyId: row.company_id || 'lumina'
   };
 }
 function toDb(o){
@@ -817,7 +850,8 @@ function toDb(o){
     due_date: o.dueDate || null, last_checked: o.lastChecked || null,
     document_url: o.documentUrl || null, document_name: o.documentName || null,
     state: o.state || null, city: o.city || null, building: o.building || null,
-    updated_at: new Date().toISOString()
+    updated_at: new Date().toISOString(),
+    ...(companiesReady ? { company_id: o.companyId || currentCompany } : {})
   };
 }
 
@@ -912,18 +946,25 @@ async function initAuth(){
 // ---- Carga / guardado contra Supabase ----
 async function loadData(){
   const { data, error } = await supabaseClient.from('obligations').select('*').order('created_at', { ascending: true });
-  if(error){ console.error(error); obligations = []; }
+  // Empresas del grupo (si la tabla aún no existe, el tablero sigue funcionando solo con Lumina)
+  const { data: compData, error: compErr } = await supabaseClient.from('companies').select('*').order('sort_order', { ascending: true });
+  if(!compErr && compData && compData.length){ companies = compData; companiesReady = true; }
+  else { companies = [ {...DEFAULT_COMPANY} ]; companiesReady = false; }
+  if(!companies.some(c=>c.id===currentCompany)) currentCompany = companies[0].id;
+
+  if(error){ console.error(error); allObligations = []; }
   else if(data.length === 0){
     // Primera vez: sembramos datos de ejemplo para todo el equipo.
-    obligations = seedObligations();
-    await supabaseClient.from('obligations').insert(obligations.map(toDb));
+    allObligations = seedObligations().map(o=>({...o, companyId:'lumina'}));
+    await supabaseClient.from('obligations').insert(allObligations.map(toDb));
   } else {
-    obligations = data.map(fromDb);
+    allObligations = data.map(fromDb);
   }
 
-  const { data: settingsRow } = await supabaseClient.from('settings').select('*').eq('key','companyName').maybeSingle();
-  if(settingsRow) companyName = settingsRow.value;
-  else await supabaseClient.from('settings').insert({ key:'companyName', value: companyName });
+  if(!companiesReady){
+    const { data: settingsRow } = await supabaseClient.from('settings').select('*').eq('key','companyName').maybeSingle();
+    if(settingsRow) companies[0].name = settingsRow.value;
+  }
 
   const { data: entitiesRow } = await supabaseClient.from('settings').select('*').eq('key','entities').maybeSingle();
   if(entitiesRow){
@@ -952,11 +993,35 @@ async function loadData(){
   }
 
   const { data: docsData, error: docsError } = await supabaseClient.from('documents').select('*').order('uploaded_at', { ascending: false });
-  if(docsError){ console.error(docsError); allDocuments = []; }
-  else { allDocuments = docsData; }
+  if(docsError){ console.error(docsError); allDocumentsAll = []; }
+  else { allDocumentsAll = docsData; }
 
+  applyCompany();
   render();
 }
+
+function companyById(id){ return companies.find(c=>c.id===id) || {id, name:id, rfc:''}; }
+function companyShort(id){
+  const n = companyById(id).name || id;
+  return n.replace(/\s+S\.?A\.?P\.?I\.?.*$|\s+S\.?A\.?\s+de\s+C\.?V\.?.*$/i,'').replace(/^MEXSTAYS\s+/i,'');
+}
+function applyCompany(){
+  obligations = allObligations.filter(o=>(o.companyId||'lumina')===currentCompany);
+  allDocuments = allDocumentsAll.filter(d=>(d.company_id||'lumina')===currentCompany);
+  companyName = companyById(currentCompany).name;
+}
+function setCompany(id, view){
+  currentCompany = id;
+  try{ localStorage.setItem('lumina_company', id); }catch(e){}
+  applyCompany();
+  statusHistoryOpen.clear && statusHistoryOpen.clear();
+  vizAnimated.clear();
+  if(view) currentView = view;
+  else if(currentView==='grupo') currentView = 'fiscal';
+  render();
+  window.scrollTo(0,0);
+}
+
 
 function showSaveError(msg){
   const el = document.getElementById('saveErrorBanner');
@@ -1053,9 +1118,10 @@ async function uploadDocument(id, inputEl){
     obligation_id: o.id,
     obligation_title: o.title,
     document_url: path,
-    document_name: file.name
+    document_name: file.name,
+    ...(companiesReady ? { company_id: o.companyId || currentCompany } : {})
   }).select().single();
-  if(!docErr && docRow) allDocuments.unshift(docRow);
+  if(!docErr && docRow){ allDocuments.unshift(docRow); allDocumentsAll.unshift(docRow); }
 
   render();
 }
@@ -1079,6 +1145,7 @@ async function deleteHistoryDocument(docId){
   const { error } = await supabaseClient.from('documents').delete().eq('id', docId);
   if(error){ showSaveError(error.message); return; }
   allDocuments = allDocuments.filter(d=>d.id!==docId);
+  allDocumentsAll = allDocumentsAll.filter(d=>d.id!==docId);
   render();
 }
 
@@ -1098,6 +1165,12 @@ function clearHistoryFilters(){
 }
 
 async function saveCompany(){
+  const c = companyById(currentCompany); c.name = companyName;
+  if(companiesReady){
+    const { error } = await supabaseClient.from('companies').update({ name: companyName }).eq('id', currentCompany);
+    if(error){ console.error('No se pudo guardar', error); showSaveError(error.message); }
+    return;
+  }
   const { error } = await supabaseClient.from('settings').upsert({ key:'companyName', value: companyName });
   if(error){ console.error('No se pudo guardar', error); showSaveError(error.message); }
 }
@@ -1376,9 +1449,10 @@ async function importDocCatalog(){
     const o = {
       id: crypto.randomUUID(), entity: entityId, title, periodicity,
       responsible: '', status: 'bajo', notes,
-      dueDate: null, lastChecked: null, state:'', city:'', building:''
+      dueDate: null, lastChecked: null, state:'', city:'', building:'', companyId: currentCompany
     };
     obligations.push(o);
+    allObligations.push(o);
     await persistObligation(o);
     addedObligations++;
   }
@@ -1433,6 +1507,7 @@ function subscribeRealtime(){
   realtimeChannel = supabaseClient.channel('obligations-sync')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'obligations' }, () => { loadData(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'settings' }, () => { loadData(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'companies' }, () => { loadData(); })
     .subscribe();
 }
 
@@ -1532,6 +1607,7 @@ async function toggleStatusHistory(id){
 
 async function deleteObligation(id){
   obligations = obligations.filter(o=>o.id!==id);
+  allObligations = allObligations.filter(o=>o.id!==id);
   const { error } = await supabaseClient.from('obligations').delete().eq('id', id);
   if(error) console.error('No se pudo eliminar', error);
   render();
@@ -1542,9 +1618,10 @@ function addObligation(entityId){
     id: crypto.randomUUID(), entity: entityId, title:'Nueva obligación',
     periodicity:'Mensual', responsible:'', status:'bajo', notes:'',
     dueDate: new Date().toISOString().slice(0,10), lastChecked: null,
-    state: '', city: '', building: ''
+    state: '', city: '', building: '', companyId: currentCompany
   };
   obligations.push(o);
+  allObligations.push(o);
   persistObligation(o);
   render();
 }
@@ -1958,7 +2035,7 @@ function renderCategoryVisuals(category){
   return html;
 }
 
-function renderCalendarStrip(list){
+function renderCalendarStrip(list, group){
   const DAYS = 60;
   const today = new Date(); today.setHours(0,0,0,0);
   const byDay = {}; const overdue = [];
@@ -1978,8 +2055,9 @@ function renderCalendarStrip(list){
     const showMonth = d.getMonth()!==lastMonth; lastMonth = d.getMonth();
     const items = byDay[i] || [];
     const dots = items.map(o=>{
-      const tip = `${o.title} — vence ${fmtDate(o.dueDate)} · ${STATUS_LABEL[o.status]}`;
-      return `<span class="cal-dot" style="background:${STATUS_COLORS[o.status]||'#999'}" title="${escapeAttr(tip)}" onclick="jumpToEntity('${o.entity}')"></span>`;
+      const tip = `${group ? companyShort(o.companyId)+' · ' : ''}${o.title} — vence ${fmtDate(o.dueDate)} · ${STATUS_LABEL[o.status]}`;
+      const go = group ? `goToObligation('${o.companyId}','${o.entity}')` : `jumpToEntity('${o.entity}')`;
+      return `<span class="cal-dot" style="background:${STATUS_COLORS[o.status]||'#999'}" title="${escapeAttr(tip)}" onclick="${go}"></span>`;
     }).join('');
     cols += `<div class="cal-day ${we?'we':''} ${i===0?'today':''}">
       <div class="cal-month">${showMonth ? MONTHS[d.getMonth()] : ''}</div>
@@ -1989,7 +2067,7 @@ function renderCalendarStrip(list){
     </div>`;
   }
   const upcoming = Object.values(byDay).reduce((a,x)=>a+x.length,0);
-  const overTip = overdue.map(o=>o.title).join(' · ');
+  const overTip = overdue.map(o=>(group ? companyShort(o.companyId)+': ' : '')+o.title).join(' · ');
   return `<div class="cal">
     <div class="cal-head">
       <div><div class="viz-title">${icon('calendar')}Próximos 60 días</div>
@@ -2176,6 +2254,202 @@ async function makeThumb(path){
   return url;
 }
 
+
+// ===================== VISTA GRUPO (todas las empresas) =====================
+function companyObligations(id, category){
+  const ids = category ? new Set(ENTITY_DEFS.filter(e=>e.category===category).map(e=>e.id)) : null;
+  return allObligations.filter(o=>(o.companyId||'lumina')===id && (!ids || ids.has(o.entity)));
+}
+function healthOf(list){
+  if(!list.length) return {pct:null, cls:'st-gray'};
+  const pct = Math.round(list.reduce((a,o)=>a+statusScore(o.status),0)/list.length*100);
+  return {pct, cls: pct<70?'st-red':(pct<90?'st-amber':'st-green')};
+}
+function heatColor(pct){
+  if(pct===null) return {bg:'#f6f3ef', fg:'var(--ink-soft)'};
+  if(pct>=90) return {bg:'#dcefe3', fg:'#1f5c3e'};
+  if(pct>=70) return {bg:'#fbecd3', fg:'#8a5a12'};
+  if(pct>=50) return {bg:'#f9dccb', fg:'#8e3d12'};
+  return {bg:'#f4d2cf', fg:'#8a2620'};
+}
+function goToObligation(companyId, entityId){
+  setCompany(companyId, 'fiscal');
+  const ent = ENTITY_DEFS.find(e=>e.id===entityId);
+  if(ent && ent.category && ent.category!=='fiscal'){ currentView = ent.category; render(); }
+  jumpToEntity(entityId);
+}
+
+function renderGroupView(){
+  const fiscalEnts = ENTITY_DEFS.filter(e=>e.category==='fiscal');
+  const groupList = allObligations.filter(o=>fiscalEnts.some(e=>e.id===o.entity));
+  const gh = healthOf(groupList);
+  const c = {critico:0, urgente:0, medio:0, bajo:0, ok:0};
+  groupList.forEach(o=>{ if(c[o.status]!==undefined) c[o.status]++; });
+
+  let html = `
+  <div class="masthead banner">
+    ${bannerArt()}
+    <div class="masthead-left">
+      <div class="banner-logo"><img src="${LUMINA_LOGO}" alt="Lumina"><div class="eyebrow" style="margin:0;">Dirección de Compliance · Vista consolidada</div></div>
+      <h1 style="display:flex;align-items:center;gap:12px;"><span class="banner-cat">${icon('layers')}</span>Grupo · Cumplimiento Fiscal</h1>
+      <div style="font-size:13px;color:var(--ink-soft);max-width:560px;margin-top:2px;">Las ${companies.length} empresas del grupo en una sola vista. Haz clic en una empresa, en una celda del mapa o en un punto del calendario para ir a su tablero.</div>
+      <div class="meta-row">Actualizado: ${new Date().toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})} · ${groupList.length} obligaciones fiscales en el grupo</div>
+    </div>
+    <div class="seal ${gh.cls}">
+      <div class="pct">${gh.pct===null?'—':gh.pct+'%'}</div>
+      <div class="lbl">grupo</div>
+    </div>
+  </div>`;
+
+  // tarjetas por empresa
+  html += `<div class="co-grid">`;
+  companies.forEach(co=>{
+    const list = companyObligations(co.id, 'fiscal');
+    const h = healthOf(list);
+    const cc = {critico:0, urgente:0};
+    list.forEach(o=>{ if(cc[o.status]!==undefined) cc[o.status]++; });
+    const vencidas = list.filter(o=>o.status!=='ok' && o.dueDate && daysUntil(o.dueDate)<0).length;
+    const next = list.filter(o=>o.dueDate).map(o=>({o, du:daysUntil(o.dueDate)})).filter(x=>x.du!==null && x.du>=0).sort((a,b)=>a.du-b.du)[0];
+    const pctTxt = h.pct===null ? '—' : h.pct+'%';
+    html += `<div class="co-card" onclick="setCompany('${co.id}','fiscal')">
+      <div class="co-top">
+        <div class="stamp ${h.cls}" style="width:54px;height:54px;font-size:13px;">${pctTxt}</div>
+        <div style="min-width:0;">
+          <div class="co-name" title="${escapeAttr(co.name)}">${escapeHtml(companyShort(co.id))}</div>
+          <div class="co-rfc">RFC ${escapeHtml(co.rfc||'—')}${co.has_workers===false ? ' · sin trabajadores' : ''}</div>
+        </div>
+      </div>
+      ${list.length ? `<div class="co-chips">
+          ${cc.critico ? `<span class="chip"><span class="dot critico"></span>${cc.critico} crítico${cc.critico===1?'':'s'}</span>` : ''}
+          ${cc.urgente ? `<span class="chip"><span class="dot urgente"></span>${cc.urgente} urgente${cc.urgente===1?'':'s'}</span>` : ''}
+          ${vencidas ? `<span class="chip" style="color:var(--critico);">${vencidas} vencida${vencidas===1?'':'s'}</span>` : ''}
+          ${!cc.critico && !cc.urgente && !vencidas ? `<span class="chip"><span class="dot ok"></span>sin alertas</span>` : ''}
+        </div>
+        <div class="co-foot"><span>${list.length} obligaci${list.length===1?"ón":"ones"}</span><span>${next ? `Próximo: <b>${fmtDate(next.o.dueDate)}</b>` : 'Sin vencimientos próximos'}</span></div>`
+      : `<div class="co-foot" style="margin-top:12px;"><span>Sin obligaciones todavía</span><span style="color:var(--guinda);font-weight:600;">Configurar →</span></div>`}
+    </div>`;
+  });
+  html += `</div>`;
+
+  // gráfica + mapa de calor
+  html += `<div class="viz-grid" style="grid-template-columns:1fr 1.4fr;">
+    <div class="viz-card"><div class="viz-title">${icon('bars')}Estatus por empresa</div><div class="viz-sub">Número de obligaciones fiscales por estatus</div>
+      <div class="viz-canvas" style="height:${Math.max(190, companies.length*44)}px;"><canvas id="vizGroupStack"></canvas></div></div>
+    <div class="viz-card"><div class="viz-title">${icon('layers')}Mapa de calor · empresa × institución</div><div class="viz-sub">% de cumplimiento · clic en una celda para ir a esa carpeta</div>
+      <div style="overflow-x:auto;"><table class="heat"><thead><tr><th></th>${fiscalEnts.map(e=>`<th>${escapeHtml(e.name)}</th>`).join('')}</tr></thead><tbody>
+      ${companies.map(co=>`<tr><th title="${escapeAttr(co.name)}">${escapeHtml(companyShort(co.id))}</th>${fiscalEnts.map(e=>{
+          const l = allObligations.filter(o=>(o.companyId||'lumina')===co.id && o.entity===e.id);
+          const h = healthOf(l); const col = heatColor(h.pct);
+          return `<td><div class="heat-cell" style="background:${col.bg};color:${col.fg};${l.length?'cursor:pointer;':''}" ${l.length?`onclick="goToObligation('${co.id}','${e.id}')"`:''} title="${escapeAttr(companyShort(co.id)+' · '+e.name+(l.length?' · '+l.length+' obligaciones':' · no aplica'))}">${h.pct===null?'—':h.pct+'%'}</div></td>`;
+        }).join('')}</tr>`).join('')}
+      </tbody></table></div>
+      <div class="cal-legend" style="margin-top:10px;"><span><i class="heat-key" style="background:#dcefe3"></i>≥ 90%</span><span><i class="heat-key" style="background:#fbecd3"></i>70–89%</span><span><i class="heat-key" style="background:#f9dccb"></i>50–69%</span><span><i class="heat-key" style="background:#f4d2cf"></i>&lt; 50%</span><span><i class="heat-key" style="background:#f6f3ef"></i>no aplica</span></div>
+    </div>
+  </div>`;
+
+  // calendario del grupo
+  html += renderCalendarStrip(groupList, true);
+
+  // vencidas del grupo
+  const over = groupList.filter(o=>o.status!=='ok' && o.dueDate && daysUntil(o.dueDate)<0)
+    .sort((a,b)=>daysUntil(a.dueDate)-daysUntil(b.dueDate));
+  const alerts = groupList.filter(o=>o.status==='critico' || o.status==='urgente').filter(o=>!over.includes(o));
+  const rows = [...over, ...alerts];
+  html += `<div class="folder"><div class="folder-tab" style="cursor:default;"><div class="folder-tab-left">
+      <span class="ent-ico">${icon('alert')}</span>
+      <div><div class="folder-name">Pendientes del grupo</div><div class="folder-sub">Vencidas, críticas y urgentes de las ${companies.length} empresas</div></div>
+    </div><div class="folder-right"><span class="chip">${rows.length} pendiente${rows.length===1?'':'s'}</span></div></div>
+    <div class="folder-body">`;
+  if(!rows.length){
+    html += `<div class="empty-note">Sin pendientes: ninguna empresa tiene obligaciones vencidas, críticas o urgentes.</div>`;
+  } else {
+    html += `<table class="oblig"><colgroup><col style="width:20%"><col style="width:13%"><col><col style="width:17%"><col style="width:13%"></colgroup>
+      <thead><tr><th>Empresa</th><th>Institución</th><th>Obligación</th><th>Vencimiento</th><th>Estatus</th></tr></thead><tbody>`;
+    rows.forEach(o=>{
+      const ent = ENTITY_DEFS.find(e=>e.id===o.entity);
+      html += `<tr class="ob-row" style="cursor:pointer;" onclick="goToObligation('${o.companyId}','${o.entity}')">
+        <td data-label="Empresa"><b>${escapeHtml(companyShort(o.companyId))}</b></td>
+        <td data-label="Institución">${escapeHtml(ent?ent.name:o.entity)}</td>
+        <td class="c-title" data-label="Obligación">${escapeHtml(o.title)}</td>
+        <td data-label="Vencimiento">${fmtDate(o.dueDate)}<div style="margin-top:4px;">${dueBadge(daysUntil(o.dueDate))}</div></td>
+        <td data-label="Estatus"><span class="pill ${o.status}" style="cursor:pointer;">${STATUS_LABEL[o.status]}</span></td>
+      </tr>`;
+    });
+    html += `</tbody></table>`;
+  }
+  html += `</div></div>`;
+  html += `<footer>Vista consolidada de solo lectura · para editar, entra al tablero de cada empresa</footer>`;
+  return html;
+}
+
+function initGroupCharts(){
+  destroyVizCharts();
+  if(typeof Chart === 'undefined') return;
+  const el = document.getElementById('vizGroupStack');
+  if(!el) return;
+  const keys = ['ok','bajo','medio','urgente','critico'];
+  const fiscalIds = new Set(ENTITY_DEFS.filter(e=>e.category==='fiscal').map(e=>e.id));
+  const font = {family:"'Public Sans', sans-serif", size:11};
+  vizCharts.groupStack = new Chart(el, {
+    type:'bar',
+    data:{ labels: companies.map(c=>companyShort(c.id)),
+      datasets: keys.map(k=>({ label: STATUS_LABEL[k], backgroundColor: STATUS_COLORS[k], borderRadius:3, maxBarThickness:26,
+        data: companies.map(c=>allObligations.filter(o=>(o.companyId||'lumina')===c.id && fiscalIds.has(o.entity) && o.status===k).length) })) },
+    options:{ indexAxis:'y', maintainAspectRatio:false, animation: vizAnimated.has('grupo') ? false : {},
+      plugins:{ legend:{ position:'bottom', labels:{ font, boxWidth:10, boxHeight:10, usePointStyle:true, pointStyle:'circle' } } },
+      scales:{ x:{ stacked:true, ticks:{ font, precision:0 }, grid:{ color:'#f0ece6' } }, y:{ stacked:true, ticks:{ font }, grid:{ display:false } } },
+      onClick:(e, els)=>{ if(els.length) setCompany(companies[els[0].index].id, 'fiscal'); } }
+  });
+  vizAnimated.add('grupo');
+}
+
+// ---- Plantilla para empresas nuevas ----
+const WORKER_ENTITIES = new Set(['imss','infonavit','repse']);
+const WORKER_TITLE = /n[oó]mina|salari|asimilad|\bISN\b|impuesto sobre n[oó]mina|trabajador|\bSUA\b|SIPARE|cuotas obrero/i;
+function templateCandidates(companyId){
+  const co = companyById(companyId);
+  const fiscalIds = new Set(ENTITY_DEFS.filter(e=>e.category==='fiscal').map(e=>e.id));
+  return allObligations.filter(o=>(o.companyId||'lumina')==='lumina' && fiscalIds.has(o.entity))
+    .filter(o=> co.has_workers!==false || (!WORKER_ENTITIES.has(o.entity) && !WORKER_TITLE.test(o.title||'')));
+}
+function renderTemplateOffer(){
+  const co = companyById(currentCompany);
+  const cands = templateCandidates(currentCompany);
+  const byEnt = {};
+  cands.forEach(o=>{ const n=(ENTITY_DEFS.find(e=>e.id===o.entity)||{}).name||o.entity; byEnt[n]=(byEnt[n]||0)+1; });
+  return `<div class="template-offer">
+    <div class="ent-ico" style="width:48px;height:48px;">${icon('doc')}</div>
+    <div style="flex:1;min-width:240px;">
+      <div class="viz-title" style="font-size:15px;">Esta empresa todavía no tiene obligaciones</div>
+      <div style="font-size:12.5px;color:var(--ink-soft);margin-top:4px;line-height:1.5;">
+        Puedo copiar el catálogo fiscal de Lumina como punto de partida: <b>${cands.length} obligaciones</b>
+        (${Object.entries(byEnt).map(([k,v])=>`${escapeHtml(k)} ${v}`).join(' · ')}).
+        ${co.has_workers===false ? 'Como esta empresa no tiene trabajadores, se omiten IMSS, Infonavit, REPSE y lo relacionado con nómina.' : ''}
+        Se copian sin evidencia, con estatus <b>Medio</b> hasta su primera verificación.
+      </div>
+    </div>
+    ${isAdmin ? `<button class="primary" onclick="copyTemplate('${currentCompany}')">Copiar catálogo de Lumina</button>` : `<span style="font-size:12px;color:var(--ink-soft);">Pide a un administrador que lo copie.</span>`}
+  </div>`;
+}
+let copyingTemplate = false;
+async function copyTemplate(companyId){
+  if(copyingTemplate || !isAdmin) return;
+  if(!companiesReady){ showSaveError('Primero corre el SQL de multiempresa en Supabase.'); return; }
+  if(allObligations.some(o=>o.companyId===companyId)){ render(); return; }
+  copyingTemplate = true;
+  const nuevos = templateCandidates(companyId).map(o=>({
+    id: crypto.randomUUID(), entity:o.entity, title:o.title, periodicity:o.periodicity, responsible:o.responsible||'',
+    status:'medio', notes:'Pendiente de primera verificación.', dueDate:null, lastChecked:null,
+    documentUrl:null, documentName:null, state:'', city:'', building:'', companyId
+  }));
+  const { error } = await supabaseClient.from('obligations').insert(nuevos.map(n=>({...toDb(n), company_id: companyId})));
+  copyingTemplate = false;
+  if(error){ showSaveError('No se pudo copiar el catálogo: ' + error.message); return; }
+  allObligations.push(...nuevos);
+  applyCompany();
+  render();
+}
+
 function countsForCategory(category){
   const entityIds = new Set(ENTITY_DEFS.filter(e=>e.category===category).map(e=>e.id));
   const c = {critico:0, urgente:0, medio:0, bajo:0, ok:0};
@@ -2202,7 +2476,8 @@ function renderCategoryView(category){
       <div class="banner-logo"><img src="${LUMINA_LOGO}" alt="Lumina"><div class="eyebrow" style="margin:0;">Dirección de Compliance · Tablero de control</div></div>
       <h1 style="display:flex;align-items:center;gap:12px;"><span class="banner-cat">${icon(CATEGORY_ICON[category]||'folder')}</span>${escapeHtml(label)}</h1>
       ${desc ? `<div style="font-family:'Public Sans',sans-serif;font-size:13px;color:var(--ink-soft);max-width:520px;margin-top:2px;">${escapeHtml(desc)}</div>` : ''}
-      <input class="company-input" id="companyInput" value="${escapeAttr(companyName)}" placeholder="Nombre de la empresa" style="margin-top:10px;">
+      <input class="company-input" id="companyInput" value="${escapeAttr(companyName)}" placeholder="Nombre de la empresa" style="margin-top:10px;" ${isAdmin?'':'readonly'}>
+      ${companyById(currentCompany).rfc ? `<span class="chip" style="margin-top:6px;">RFC ${escapeHtml(companyById(currentCompany).rfc)}</span>` : ''}
       <div class="meta-row">Actualizado: ${new Date().toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})} · ${total} obligaciones bajo seguimiento</div>
     </div>
     <div class="seal ${health.cls}">
@@ -2244,6 +2519,9 @@ function renderCategoryView(category){
     </div>
   </div>`;
 
+  if(category==='fiscal' && total===0 && currentCompany!=='lumina'){
+    html += renderTemplateOffer();
+  }
   if(entitiesInSection.length===0){
     html += `<div class="empty-note">Sin dependencias en esta categoría todavía. ${isAdmin ? 'Agrega una desde "Dependencias".' : ''}</div>`;
   } else {
@@ -2837,6 +3115,7 @@ function render(){
   if(!isAdmin && (currentView==='entities' || currentView==='settings')) currentView = 'fiscal';
 
   const navItems = [
+    ...(companies.length > 1 ? [{key:'grupo', label:'Grupo · todas las empresas'}] : []),
     ...CATEGORIES.map(c=>({key:c.key, label:c.label})),
     {key:'overview', label:'Resumen General'},
     {key:'semaforo', label:'Semáforo'},
@@ -2852,6 +3131,13 @@ function render(){
       <img class="sidebar-logo" src="${LUMINA_LOGO}" alt="LUMINA">
       <div class="sidebar-eyebrow">Compliance-Lumina</div>
     </div>
+    ${companies.length > 1 ? `<div class="company-switch">
+      <label for="companySelect">Empresa</label>
+      <select id="companySelect" onchange="setCompany(this.value)">
+        ${companies.map(c=>`<option value="${escapeAttr(c.id)}" ${c.id===currentCompany?'selected':''}>${escapeHtml(companyShort(c.id))}</option>`).join('')}
+      </select>
+      <div class="company-rfc">RFC ${escapeHtml(companyById(currentCompany).rfc||'—')}</div>
+    </div>` : ''}
     <nav class="sidebar-nav">`;
   navItems.forEach(item=>{
     sidebarHtml += `<button class="nav-item ${currentView===item.key?'active':''}" onclick="setView('${item.key}')">${item.label}</button>`;
@@ -2861,7 +3147,8 @@ function render(){
 
   let mainHtml;
   const categoryKeys = CATEGORIES.map(c=>c.key);
-  if(currentView === 'entities') mainHtml = renderEntitiesView();
+  if(currentView === 'grupo') mainHtml = renderGroupView();
+  else if(currentView === 'entities') mainHtml = renderEntitiesView();
   else if(currentView === 'settings') mainHtml = renderSettingsView();
   else if(currentView === 'reports') mainHtml = renderReportsView();
   else if(currentView === 'history') mainHtml = renderHistoryView();
@@ -2873,7 +3160,9 @@ function render(){
   app.innerHTML = `<div class="shell"><nav class="sidebar">${sidebarHtml}</nav><div class="wrap">${mainHtml}</div></div>`;
 
   if(currentView === 'reports') initReportsCharts();
-  if(CATEGORIES.some(c=>c.key===currentView)) initCategoryVisuals(currentView); else destroyVizCharts();
+  if(CATEGORIES.some(c=>c.key===currentView)) initCategoryVisuals(currentView);
+  else if(currentView==='grupo') initGroupCharts();
+  else destroyVizCharts();
   hydrateThumbs();
 
   const companyInput = document.getElementById('companyInput');
