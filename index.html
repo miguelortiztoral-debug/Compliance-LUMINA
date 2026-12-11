@@ -1883,6 +1883,7 @@ const ROBOTS = [
   {name:'Constancia de Situación Fiscal', entity:'sat', match:/situaci[oó]n fiscal|CSF/i, every:'Día 1, 8:30 a.m.', maxDays:33, next:{type:'monthly', days:[1], h:8, m:30}},
   {name:'Declaraciones mensuales', entity:'sat', match:/mensual/i, every:'Días 18 y 26, 8:05 a.m.', maxDays:24, next:{type:'monthly', days:[18,26], h:8, m:5}},
   {name:'DIOT', entity:'sat', match:/DIOT/i, every:'Días 2 y 25, 8:15 a.m.', maxDays:25, next:{type:'monthly', days:[2,25], h:8, m:15}},
+  {name:'Buzón Tributario', entity:'sat', match:/buz[oó]n/i, every:'Lunes 7:40 a.m.', maxDays:8, next:{type:'weekly', dow:1, h:7, m:40}},
 ];
 function nextRunDate(spec){
   const now = new Date();
@@ -1987,7 +1988,7 @@ function entityIconName(ent){
 }
 const CATEGORY_ICON = {fiscal:'receipt', operativo:'building', unidad_poderes:'key', autoridades:'gavel', procesos:'gear'};
 const SUMMARY_ICON = {null:'stack', critico:'alert', urgente:'clock', medio:'flag', bajo:'info', ok:'check'};
-const ROBOT_ICON = {'Opinión SAT (32-D)':'coin','Opinión IMSS':'health','Vigencia e.firma y CSD':'key','Constancia de Situación Fiscal':'doc','Declaraciones mensuales':'receipt','DIOT':'layers'};
+const ROBOT_ICON = {'Opinión SAT (32-D)':'coin','Opinión IMSS':'health','Vigencia e.firma y CSD':'key','Constancia de Situación Fiscal':'doc','Declaraciones mensuales':'receipt','DIOT':'layers','Buzón Tributario':'folder'};
 
 const STATUS_COLORS = {critico:'#b23b35', urgente:'#c2571f', medio:'#d98a2b', bajo:'#c9a227', ok:'#2f7a55'};
 
