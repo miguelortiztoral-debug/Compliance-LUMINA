@@ -550,6 +550,160 @@
   .heat-key{display:inline-block;width:12px;height:12px;border-radius:3px;}
   .template-offer{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:#fff;border:1px dashed var(--guinda);border-radius:12px;padding:18px 20px;margin-bottom:18px;}
   @media (max-width:900px){ .company-switch{margin:8px 0;} }
+
+  /* ===================== INTERACTIVO Y AMIGABLE 2026-12 ===================== */
+  .topbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:-8px 0 18px;flex-wrap:wrap;}
+  .tb-search{flex:1;min-width:220px;max-width:460px;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;
+        padding:9px 12px;color:var(--ink-soft);font-size:13px;cursor:text;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.03);}
+  .tb-search:hover{border-color:var(--guinda);}
+  .tb-search span{flex:1;}
+  .tb-search kbd{font-family:inherit;font-size:10.5px;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ink-soft);}
+  .tb-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .tb-btn{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600;
+        color:var(--ink);cursor:pointer;position:relative;box-shadow:0 1px 2px rgba(0,0,0,.03);}
+  .tb-btn:hover{border-color:var(--guinda);color:var(--guinda);}
+  .tb-btn.on{background:var(--guinda);border-color:var(--guinda);color:#fff;}
+  .tb-btn.icon-only{padding:8px 11px;font-size:14px;}
+  .tb-ico{width:16px;height:16px;}
+  .bell-badge{position:absolute;top:-6px;right:-6px;background:var(--critico);color:#fff;font-size:10px;font-weight:700;border-radius:999px;min-width:18px;height:18px;
+        display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--paper);}
+  .bell-panel{position:absolute;right:0;top:calc(100% + 8px);width:380px;max-height:460px;overflow:auto;background:#fff;border:1px solid var(--line-strong);
+        border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.16);z-index:60;}
+  .bell-head{padding:12px 16px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;font-size:13.5px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;}
+  .bell-head span{font-weight:400;font-size:11.5px;color:var(--ink-soft);font-family:'Public Sans',sans-serif;}
+  .bell-empty{padding:18px 16px;font-size:12.5px;color:var(--ink-soft);}
+  .bell-item{display:flex;gap:10px;align-items:flex-start;padding:10px 16px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:12px;line-height:1.4;}
+  .bell-item:hover{background:#fcfbf9;}
+  .bell-txt b{font-weight:600;}
+  .bell-when{display:block;color:var(--ink-soft);font-size:11px;margin-top:2px;}
+
+  .plain-summary{display:flex;gap:14px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--guinda);border-radius:12px;padding:16px 20px;margin-bottom:16px;
+        box-shadow:0 1px 2px rgba(0,0,0,.03);}
+  .ps-ico{width:36px;height:36px;border-radius:10px;background:#fdecea;color:var(--guinda);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .ps-body{font-size:13.5px;line-height:1.55;min-width:0;}
+  .ps-head b{font-family:'Plus Jakarta Sans',sans-serif;}
+  .ps-body ul{margin:6px 0 0;padding-left:18px;}
+  .ps-body li{margin:2px 0;}
+  .ps-body a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--guinda);}
+  .ps-body a:hover{color:var(--guinda);}
+  .ps-next{margin-top:6px;color:var(--ink-soft);font-size:12.5px;}
+
+  .gl{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--paper);color:var(--ink-soft);
+        font-size:10.5px;font-weight:700;cursor:help;position:relative;vertical-align:middle;border:1px solid var(--line);}
+  .gl:hover, .gl:focus{background:var(--guinda);color:#fff;border-color:var(--guinda);outline:none;}
+  .gl:hover::after, .gl:focus::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:270px;background:#2b2724;color:#fff;
+        font-size:11.5px;font-weight:400;line-height:1.45;padding:9px 11px;border-radius:8px;z-index:80;text-align:left;box-shadow:0 8px 20px rgba(0,0,0,.2);white-space:normal;letter-spacing:0;text-transform:none;font-family:'Public Sans',sans-serif;}
+
+  .drawer-back{position:fixed;inset:0;background:rgba(30,24,20,.28);z-index:90;animation:fadein .15s;}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);background:#fff;z-index:91;overflow-y:auto;box-shadow:-12px 0 40px rgba(0,0,0,.18);
+        padding:22px 24px 90px;animation:slidein .18s ease-out;}
+  @keyframes slidein{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  .dr-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;}
+  .dr-eyebrow{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;}
+  .dr-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:20px;margin:4px 0 0;line-height:1.25;}
+  .dr-status{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--paper);font-size:13px;line-height:1.45;}
+  .dr-status.st-critico{background:var(--critico-bg);} .dr-status.st-urgente{background:var(--urgente-bg, #fbe5d6);} .dr-status.st-ok{background:var(--ok-bg);}
+  .dr-gloss{margin-top:10px;font-size:12.5px;color:var(--ink-soft);line-height:1.5;}
+  .dr-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin-top:16px;font-size:13px;}
+  .dr-lbl{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;margin-bottom:2px;}
+  .dr-sec{margin-top:22px;}
+  .dr-sec-t{display:flex;align-items:center;gap:8px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:14px;margin-bottom:8px;}
+  .dr-sec-t .ico{color:var(--guinda);}
+  .dr-steps{margin:0;padding-left:20px;font-size:13px;line-height:1.55;}
+  .dr-steps li{margin:4px 0;}
+  .dr-doc{border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;}
+  .dr-doc:hover{border-color:var(--guinda);}
+  .dr-doc img{display:block;width:100%;max-height:320px;object-fit:cover;object-position:top;border-bottom:1px solid var(--line);}
+  .dr-doc-name{padding:8px 12px;font-size:12px;}
+  .dr-docs{list-style:none;padding:0;margin:4px 0 0;font-size:12px;}
+  .dr-docs li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);}
+  .dr-docs a{color:var(--ink);} .dr-docs span{color:var(--ink-soft);white-space:nowrap;}
+  .dr-empty{font-size:12.5px;color:var(--ink-soft);font-style:italic;}
+  .dr-tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line);font-size:12.5px;line-height:1.5;}
+  .dr-tl li{position:relative;padding:0 0 12px 10px;}
+  .dr-tl li::before{content:'';position:absolute;left:-20px;top:5px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--guinda);}
+  .dr-when{display:block;font-size:11px;font-weight:700;color:var(--ink-soft);}
+  .dr-foot{position:fixed;bottom:0;right:0;width:min(520px,100vw);display:flex;gap:10px;justify-content:flex-end;padding:12px 24px;background:#fff;border-top:1px solid var(--line);z-index:92;}
+
+  .search-back{position:fixed;inset:0;background:rgba(30,24,20,.3);z-index:95;animation:fadein .12s;}
+  .search-box{position:fixed;top:12vh;left:50%;transform:translateX(-50%);width:min(620px,94vw);background:#fff;border-radius:14px;z-index:96;
+        box-shadow:0 24px 60px rgba(0,0,0,.25);overflow:hidden;}
+  .search-box input{width:100%;border:none;border-bottom:1px solid var(--line);padding:16px 18px;font-size:15px;font-family:'Public Sans',sans-serif;}
+  .search-box input:focus{outline:none;}
+  #searchList{max-height:52vh;overflow-y:auto;padding:6px;}
+  .search-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;cursor:pointer;}
+  .search-item.sel{background:#fdecea;}
+  .search-kind{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;width:74px;flex-shrink:0;}
+  .search-label{flex:1;font-size:13.5px;min-width:0;}
+  .search-label span{display:block;font-size:11.5px;color:var(--ink-soft);}
+  .search-empty{padding:20px;color:var(--ink-soft);font-size:13px;text-align:center;}
+  .search-foot{padding:8px 16px;font-size:11px;color:var(--ink-soft);border-top:1px solid var(--line);background:#fcfbf9;}
+
+  .director{max-width:1100px;margin:0 auto;}
+  .dir-head{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 26px;margin-bottom:16px;}
+  .dir-head img{width:52px;height:52px;border-radius:12px;}
+  .dir-head h1{font-size:26px;}
+  .dir-date{font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
+  .dir-big{margin-left:auto;text-align:center;font-family:'Plus Jakarta Sans',sans-serif;}
+  .dir-big div{font-size:46px;font-weight:800;line-height:1;}
+  .dir-big span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);}
+  .dir-big.st-green div{color:var(--ok);} .dir-big.st-amber div{color:var(--medio);} .dir-big.st-red div{color:var(--critico);}
+  .dir-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;}
+  .dir-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center;cursor:pointer;transition:transform .15s, box-shadow .15s;}
+  .dir-card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.08);}
+  .dir-light{display:inline-flex;gap:6px;background:#2b2724;padding:6px 9px;border-radius:999px;margin-bottom:10px;}
+  .dir-light i{width:12px;height:12px;border-radius:50%;background:#55504b;}
+  .dir-light.red i:nth-child(1){background:#e2554b;box-shadow:0 0 8px #e2554b;}
+  .dir-light.amber i:nth-child(2){background:#f0b03c;box-shadow:0 0 8px #f0b03c;}
+  .dir-light.green i:nth-child(3){background:#3fae72;box-shadow:0 0 8px #3fae72;}
+  .dir-co{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:15px;}
+  .dir-pct{font-family:'Plus Jakarta Sans',sans-serif;font-size:38px;font-weight:800;margin:4px 0;}
+  .dir-sem{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;}
+  .dir-sem.green{color:var(--ok);} .dir-sem.amber{color:var(--medio);} .dir-sem.red{color:var(--critico);} .dir-sem.gray{color:var(--ink-soft);}
+  .dir-pend{margin-top:12px;font-size:12px;color:var(--ink-soft);text-align:left;line-height:1.55;min-height:40px;}
+  .dir-foot{text-align:center;font-size:12px;color:var(--ink-soft);margin:22px 0;}
+
+  #tour{position:fixed;inset:0;z-index:120;pointer-events:none;}
+  .tour-spot{position:fixed;border-radius:10px;box-shadow:0 0 0 9999px rgba(30,24,20,.55);border:2px solid var(--guinda);transition:all .2s;}
+  .tour-card{position:fixed;width:320px;background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 18px 40px rgba(0,0,0,.25);pointer-events:auto;}
+  .tour-n{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--guinda);font-weight:700;}
+  .tour-t{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:15px;margin:4px 0;}
+  .tour-x{font-size:12.5px;line-height:1.5;color:var(--ink-soft);}
+  .tour-btns{display:flex;justify-content:space-between;align-items:center;margin-top:12px;}
+  .tour-btns a{font-size:12px;color:var(--ink-soft);}
+  .tour-btns span{display:flex;gap:6px;}
+
+  #print-report{display:none;}
+  @media print{
+    body.printing-report > *:not(#print-report){display:none !important;}
+    body.printing-report #print-report{display:block;font-family:'Public Sans',sans-serif;color:#222;font-size:11px;}
+    #print-report .pr-head{display:flex;align-items:center;gap:14px;border-bottom:3px solid #ef7b70;padding-bottom:10px;margin-bottom:12px;}
+    #print-report .pr-head img{width:44px;height:44px;border-radius:8px;}
+    #print-report .pr-eyebrow{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#888;}
+    #print-report .pr-title{font-size:20px;font-weight:800;}
+    #print-report .pr-date{font-size:10px;color:#888;}
+    #print-report .pr-pct{margin-left:auto;font-size:34px;font-weight:800;color:#ef7b70;}
+    #print-report .plain-summary{box-shadow:none;border:1px solid #ddd;border-left:4px solid #ef7b70;}
+    #print-report .ps-ico{display:none;}
+    #print-report h3{font-size:13px;margin:16px 0 6px;color:#333;}
+    #print-report .pr-table{width:100%;border-collapse:collapse;}
+    #print-report .pr-table th{background:#f6f3ef;text-align:left;font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;padding:5px 6px;border-bottom:1px solid #ccc;}
+    #print-report .pr-table td{padding:5px 6px;border-bottom:1px solid #eee;vertical-align:top;}
+    #print-report .pr-table.small td{font-size:9.5px;padding:3px 6px;}
+    #print-report .pr-table tr{page-break-inside:avoid;}
+    #print-report .pr-charts{display:flex;gap:10px;margin-top:12px;}
+    #print-report .pr-charts img{flex:1;min-width:0;max-height:180px;object-fit:contain;border:1px solid #eee;border-radius:6px;}
+    #print-report .pr-foot{margin-top:16px;font-size:9px;color:#999;border-top:1px solid #eee;padding-top:6px;}
+    @page{size:letter;margin:14mm;}
+  }
+  @media (max-width:760px){
+    .topbar{margin-top:0;} .tb-btn span{display:none;} .tb-btn{padding:8px 10px;}
+    .tb-search kbd{display:none;}
+    .dir-head{flex-wrap:wrap;} .dir-big{margin-left:0;}
+    .bell-panel{position:fixed;left:8px;right:8px;width:auto;top:70px;}
+    .gl:hover::after, .gl:focus::after{left:0;transform:none;width:220px;}
+  }
 </style>
 </head>
 <body>
@@ -715,8 +869,28 @@ function showFatalError(msg){
     <p style="font-size:13px;margin-top:10px;">${msg}</p>
   </div>`;
 }
-window.addEventListener('error', (e) => showFatalError('Error de JavaScript: ' + e.message));
-window.addEventListener('unhandledrejection', (e) => showFatalError('Error de conexión: ' + (e.reason && e.reason.message ? e.reason.message : e.reason)));
+// Errores que NO deben tumbar el tablero: el lector de PDF (miniaturas), recursos externos o
+// gráficas. Solo se registran en la consola; el resto del dashboard sigue funcionando.
+function esErrorMenor(msg, src){
+  const t = String(msg||'') + ' ' + String(src||'');
+  return /pdf\.worker|pdfjs|importScripts|WorkerGlobalScope|ResizeObserver|Script error\.?$|Failed to fetch|NetworkError|Load failed|chart\.umd/i.test(t);
+}
+window.addEventListener('error', (e) => {
+  if(esErrorMenor(e.message, e.filename)){ console.warn('Error menor ignorado:', e.message); return; }
+  if(document.getElementById('app') && !document.getElementById('app').classList.contains('hidden') && typeof obligations !== 'undefined' && allObligations.length){
+    // el tablero ya cargó: no lo borramos por un error puntual
+    console.error('Error de JavaScript:', e.message); if(typeof showSaveError==='function') showSaveError('Algo falló en esta acción. Recarga la página si notas algo raro.'); return;
+  }
+  showFatalError('Error de JavaScript: ' + e.message);
+});
+window.addEventListener('unhandledrejection', (e) => {
+  const msg = e.reason && e.reason.message ? e.reason.message : e.reason;
+  if(esErrorMenor(msg, e.reason && e.reason.stack)){ console.warn('Error menor ignorado:', msg); return; }
+  if(typeof allObligations !== 'undefined' && allObligations.length){
+    console.error('Error de conexión:', msg); if(typeof showSaveError==='function') showSaveError('No se pudo completar una acción: ' + msg); return;
+  }
+  showFatalError('Error de conexión: ' + msg);
+});
 
 let supabaseClient;
 try{
@@ -998,6 +1172,9 @@ async function loadData(){
 
   applyCompany();
   render();
+  if(historyAll===null) loadAllHistory(currentView);
+  try{ if(!localStorage.getItem('lumina_tour_done') && tourStep<0) setTimeout(startTour, 900); }catch(e){}
+  try{ if(new URLSearchParams(location.search).get('vista')==='director' && currentView!=='director'){ currentView='director'; render(); } }catch(e){}
 }
 
 function companyById(id){ return companies.find(c=>c.id===id) || {id, name:id, rfc:''}; }
@@ -1725,7 +1902,7 @@ function renderEntityFolder(ent, showLocation){
         <span class="ent-ico">${icon(entityIconName(ent))}</span>
         <div class="stamp ${eh.cls}">${stampLabel}</div>
         <div>
-          <div class="folder-name">${escapeHtml(ent.name)}</div>
+          <div class="folder-name">${escapeHtml(ent.name)} ${glossaryChip(ent.name)}</div>
           <div class="folder-sub">${escapeHtml(ent.sub)} · ${list.length} obligación${list.length===1?'':'es'}</div>
         </div>
       </div>
@@ -1737,7 +1914,7 @@ function renderEntityFolder(ent, showLocation){
   if(docUploadError){
     html += `<div style="background:var(--vencido-bg);color:var(--vencido);padding:8px 12px;border-radius:var(--radius);font-size:12px;margin:12px 12px 4px;">${escapeHtml(docUploadError)}</div>`;
   }
-  const visible = list.filter(o=>!activeFilter || o.status===activeFilter);
+  const visible = list.filter(o=>(!activeFilter || o.status===activeFilter) && (!attentionOnly || needsAttention(o)));
   if(list.length===0){
     html += `<div class="empty-note">Sin obligaciones registradas todavía.</div>`;
   } else if(visible.length===0){
@@ -1827,7 +2004,7 @@ function renderEntityFolder(ent, showLocation){
       }
 
       html += `<tr class="ob-row" ${dropAttrs}>
-        <td class="c-title" data-label="Obligación">${titleHtml}<div class="ob-meta">${meta}</div></td>
+        <td class="c-title" data-label="Obligación">${titleHtml}<div class="ob-meta">${glossaryChip(o.title)}${meta}</div></td>
         <td data-label="Fechas"><div class="date-block">
             <div class="date-line"><span class="date-lbl">Vence</span>${dueInput}</div>
             <div class="date-line" style="padding-left:68px;margin-top:-3px;">${dueBadge(du)}</div>
@@ -1836,7 +2013,7 @@ function renderEntityFolder(ent, showLocation){
         </div></td>
         <td data-label="Estatus">
           ${isAdmin ? `<span class="pill ${o.status}" title="Clic para cambiar" onclick="cycleStatus('${o.id}')">${STATUS_LABEL[o.status]}</span>` : `<span class="pill ${o.status}" style="cursor:default;">${STATUS_LABEL[o.status]}</span>`}
-          <div style="margin-top:8px;"><a class="link-soft" href="#" onclick="toggleStatusHistory('${o.id}'); return false;">${statusHistoryOpen.has(o.id)?'Ocultar histórico':'Histórico'}</a></div>
+          <div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;"><a class="link-soft" style="color:var(--guinda);font-weight:600;" href="#" onclick="openDetail('${o.id}'); return false;">Ver detalle</a><a class="link-soft" href="#" onclick="toggleStatusHistory('${o.id}'); return false;">${statusHistoryOpen.has(o.id)?'Ocultar histórico':'Histórico'}</a></div>
         </td>
         <td data-label="Evidencia">${evid}</td>
         <td class="c-notes" data-label="Notas">${notes}</td>
@@ -1970,6 +2147,9 @@ const ICONS = {
   robot:'<rect x="5" y="8" width="14" height="11" rx="2.5"/><path d="M12 8V5M9.5 13h.01M14.5 13h.01M9.5 16.2h5"/><circle cx="12" cy="4.2" r=".9"/>',
   receipt:'<path d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/>',
   folder:'<path d="M3.5 7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+  bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  mail:'<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>',
 };
 function icon(name, cls){ return `<svg class="ico ${cls||''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]||ICONS.folder}</svg>`; }
 
@@ -1988,7 +2168,7 @@ function entityIconName(ent){
 }
 const CATEGORY_ICON = {fiscal:'receipt', operativo:'building', unidad_poderes:'key', autoridades:'gavel', procesos:'gear'};
 const SUMMARY_ICON = {null:'stack', critico:'alert', urgente:'clock', medio:'flag', bajo:'info', ok:'check'};
-const ROBOT_ICON = {'Opinión SAT (32-D)':'coin','Opinión IMSS':'health','Vigencia e.firma y CSD':'key','Constancia de Situación Fiscal':'doc','Declaraciones mensuales':'receipt','DIOT':'layers','Buzón Tributario':'folder'};
+const ROBOT_ICON = {'Opinión SAT (32-D)':'coin','Opinión IMSS':'health','Vigencia e.firma y CSD':'key','Constancia de Situación Fiscal':'doc','Declaraciones mensuales':'receipt','DIOT':'layers','Buzón Tributario':'mail'};
 
 const STATUS_COLORS = {critico:'#b23b35', urgente:'#c2571f', medio:'#d98a2b', bajo:'#c9a227', ok:'#2f7a55'};
 
@@ -2156,11 +2336,11 @@ async function loadAllHistory(category){
   historyLoading = true;
   try{
     const { data, error } = await supabaseClient.from('status_history')
-      .select('obligation_id,status,changed_at').order('changed_at', {ascending:true}).range(0, 9999);
+      .select('*').order('changed_at', {ascending:true}).range(0, 9999);
     historyAll = error ? [] : (data||[]);
   }catch(e){ historyAll = []; }
   historyLoading = false;
-  if(currentView===category) drawTrend(category, true);
+  render();
 }
 
 function drawTrend(category, animate){
@@ -2302,6 +2482,8 @@ function renderGroupView(){
     </div>
   </div>`;
 
+  html += plainSummary(groupList, 'El grupo', true);
+
   // tarjetas por empresa
   html += `<div class="co-grid">`;
   companies.forEach(co=>{
@@ -2368,7 +2550,7 @@ function renderGroupView(){
       <thead><tr><th>Empresa</th><th>Institución</th><th>Obligación</th><th>Vencimiento</th><th>Estatus</th></tr></thead><tbody>`;
     rows.forEach(o=>{
       const ent = ENTITY_DEFS.find(e=>e.id===o.entity);
-      html += `<tr class="ob-row" style="cursor:pointer;" onclick="goToObligation('${o.companyId}','${o.entity}')">
+      html += `<tr class="ob-row" style="cursor:pointer;" onclick="openDetail('${o.id}')">
         <td data-label="Empresa"><b>${escapeHtml(companyShort(o.companyId))}</b></td>
         <td data-label="Institución">${escapeHtml(ent?ent.name:o.entity)}</td>
         <td class="c-title" data-label="Obligación">${escapeHtml(o.title)}</td>
@@ -2451,6 +2633,424 @@ async function copyTemplate(companyId){
   render();
 }
 
+
+// ===================== INTERACTIVO Y AMIGABLE (2026-12) =====================
+let attentionOnly = false;
+let detailId = null;
+let searchOpen = false, searchQuery = '', searchSel = 0;
+let bellOpen = false;
+let tourStep = -1;
+const PREV_VISIT = (()=>{ try{ return localStorage.getItem('lumina_last_visit'); }catch(e){ return null; } })();
+let bellSeen = false;
+try{ localStorage.setItem('lumina_last_visit', new Date().toISOString()); }catch(e){}
+
+// ---------- glosario ----------
+const GLOSSARY = [
+  {re:/32-?D|opini[oó]n de cumplimiento/i, term:'Opinión de cumplimiento (32-D)', def:'Documento del SAT, IMSS o Infonavit que dice si la empresa está al corriente. Se pide para contratar con gobierno, recibir subsidios o en auditorías de clientes. Positiva = al corriente.'},
+  {re:/DIOT/i, term:'DIOT', def:'Declaración Informativa de Operaciones con Terceros: reporte mensual al SAT de los pagos a proveedores y el IVA correspondiente.'},
+  {re:/situaci[oó]n fiscal|\bCSF\b/i, term:'Constancia de Situación Fiscal', def:'Documento del SAT con los datos fiscales de la empresa: RFC, domicilio, régimen y obligaciones. La piden clientes y bancos.'},
+  {re:/e\.?firma|FIEL/i, term:'e.firma (FIEL)', def:'Firma electrónica de la empresa ante el SAT. Sirve para presentar declaraciones y trámites. Vence cada 4 años.'},
+  {re:/\bCSD\b|sello/i, term:'CSD (Certificado de Sello Digital)', def:'Certificado con el que la empresa timbra sus facturas. Si vence o el SAT lo restringe, no se puede facturar.'},
+  {re:/buz[oó]n/i, term:'Buzón Tributario', def:'Canal oficial del SAT para notificar a la empresa. Es obligatorio tenerlo habilitado con correo y celular confirmados.'},
+  {re:/declaraci[oó]n mensual|ISR\/IVA|provisional/i, term:'Declaración mensual', def:'Pago mensual de impuestos (ISR, IVA, retenciones). Vence el día 17 del mes siguiente, más días hábiles adicionales según el RFC.'},
+  {re:/REPSE/i, term:'REPSE', def:'Registro de prestadoras de servicios especializados ante la Secretaría del Trabajo. Obligatorio para subcontratar servicios especializados.'},
+  {re:/infonavit/i, term:'Infonavit', def:'Instituto de vivienda de los trabajadores. La empresa paga aportaciones y amortizaciones de créditos bimestralmente.'},
+  {re:/\bIMSS\b|SIPARE|cuotas obrero/i, term:'IMSS', def:'Seguro Social. La empresa paga cuotas mensuales por sus trabajadores y debe estar al corriente para obtener opinión positiva.'},
+  {re:/\bISN\b|impuesto sobre n[oó]mina/i, term:'ISN', def:'Impuesto Sobre Nómina: impuesto estatal mensual que se calcula sobre los sueldos pagados.'},
+  {re:/predial/i, term:'Predial', def:'Impuesto municipal anual sobre los inmuebles.'},
+];
+function glossaryFor(text){ return GLOSSARY.filter(g=>g.re.test(text||'')).slice(0,1); }
+function glossaryChip(text){
+  const g = glossaryFor(text)[0];
+  return g ? `<span class="gl" tabindex="0" data-tip="${escapeAttr(g.term+': '+g.def)}">?</span>` : '';
+}
+
+// ---------- reglas de "qué hacer" ----------
+function needsAttention(o){
+  return o.status==='critico' || o.status==='urgente' || (o.status!=='ok' && o.dueDate && daysUntil(o.dueDate)<0);
+}
+function statusExplanation(o){
+  const du = daysUntil(o.dueDate);
+  const parts = [];
+  if(o.dueDate && du!==null){
+    if(du<0) parts.push(`venció hace ${Math.abs(du)} día${Math.abs(du)===1?'':'s'} (${fmtDate(o.dueDate)})`);
+    else if(du===0) parts.push('vence hoy');
+    else parts.push(`vence en ${du} día${du===1?'':'s'} (${fmtDate(o.dueDate)})`);
+  }
+  if(o.lastChecked){
+    const since = -daysUntil(o.lastChecked);
+    parts.push(`se verificó ${since===0?'hoy':'hace '+since+' día'+(since===1?'':'s')}`);
+  } else parts.push('nunca se ha verificado');
+  const base = {
+    ok:'Está al corriente', bajo:'Riesgo bajo: conviene darle seguimiento', medio:'Riesgo medio: requiere revisión',
+    urgente:'Urgente: atender esta semana', critico:'Crítico: atender de inmediato'
+  }[o.status] || STATUS_LABEL[o.status];
+  return `${base} · ${parts.join(' · ')}.`;
+}
+function whatToDo(o){
+  const t = (o.title||'') + ' ' + (o.notes||'');
+  const ent = o.entity;
+  if(/buz[oó]n/i.test(o.title||'')){
+    if(o.status==='ok') return ['Nada pendiente. El robot lo revisa cada lunes.','Revisa periódicamente que los correos registrados sean de personas vigentes.'];
+    return ['Entra a sat.gob.mx → Buzón Tributario → Iniciar sesión con la e.firma de la empresa.',
+            'En el aviso "Habilita tu Buzón Tributario" presiona Aceptar.',
+            'Registra al menos un correo (de la empresa o del despacho) y un celular.',
+            'Confirma los códigos que te llegan al correo y al celular.',
+            'Corre el robot "Buzón Tributario SAT" o espera al lunes para que se actualice.'];
+  }
+  if(/DIOT/i.test(o.title||'')){
+    if(o.status==='ok') return ['Nada pendiente. El robot revisa los días 2 y 25 de cada mes.'];
+    return ['Pide al despacho contable presentar la DIOT de los meses pendientes (en las notas aparecen cuáles).',
+            'Si es extemporánea, preséntenla cuanto antes, antes de que el SAT la requiera.',
+            'Cuando esté presentada, el robot la detecta y adjunta el acuse.'];
+  }
+  if(/mensual|ISR|IVA/i.test(o.title||'')){
+    if(o.status==='ok') return ['Nada pendiente. El robot revisa los días 18 y 26 de cada mes.'];
+    return ['Revisa en las notas qué meses están vencidos o fuera de plazo.',
+            'Pide al despacho presentar los meses pendientes; si hay impuesto a pagar llevará actualización y recargos.',
+            'Presentarlas antes de un requerimiento del SAT generalmente evita multas.',
+            'El robot detectará las nuevas declaraciones y adjuntará el acuse.'];
+  }
+  if(/32-?D|opini/i.test(o.title||'')){
+    if(o.status==='ok') return ['La opinión es positiva. El robot la descarga automáticamente.','Descarga el PDF desde Evidencia si un cliente o banco la pide.'];
+    return ['Abre el PDF de la opinión: indica qué obligación provoca el sentido negativo.',
+            'Corrige ese pendiente (declaración, pago o aclaración) con el despacho.',
+            ent==='infonavit' ? 'Descarga una constancia nueva del portal empresarial del Infonavit y súbela a Evidencia.' : 'El robot descargará la nueva opinión en su siguiente corrida.'];
+  }
+  if(/firma|CSD|sello|certificado/i.test(o.title||'')){
+    if(o.status==='ok') return ['Vigente. El robot avisa con 3 meses de anticipación antes del vencimiento.'];
+    return ['Agenda la renovación de la e.firma o del CSD en el portal del SAT (o cita en citas.sat.gob.mx).',
+            'Cuando la tengas, actualiza los secretos de GitHub del robot con los archivos nuevos.'];
+  }
+  if(/situaci[oó]n fiscal|CSF/i.test(o.title||'')){
+    return ['El robot descarga la constancia el día 1 de cada mes.','Revisa que el domicilio, régimen y obligaciones sean correctos.'];
+  }
+  if(o.status==='ok') return ['Nada pendiente por ahora.'];
+  return ['Revisa las notas y el documento de evidencia.','Asigna un responsable y una fecha compromiso.','Sube el comprobante a Evidencia cuando quede atendido; cambia el estatus a Al corriente.'];
+}
+function parseNotesTimeline(notes){
+  const txt = (notes||'').trim();
+  if(!txt) return [];
+  const items = [];
+  const re = /([\s\S]*?\((?:[^()]*?)por el robot[^)]*?(\d{2}\/\d{2}\/\d{4} \d{2}:\d{2})\)\.?)/g;
+  let m, last = 0;
+  while((m = re.exec(txt))){ items.push({when:m[2], text:m[1].trim()}); last = re.lastIndex; }
+  const rest = txt.slice(last).trim();
+  if(rest) items.push({when:null, text:rest});
+  return items;
+}
+
+// ---------- 1. resumen en palabras ----------
+function plainSummary(list, scopeLabel, withCompany){
+  if(!list.length) return '';
+  const h = healthOf(list);
+  const pend = list.filter(needsAttention).sort((a,b)=>{
+    const r = {critico:0, urgente:1}; return (r[a.status]??2)-(r[b.status]??2) || (daysUntil(a.dueDate)??999)-(daysUntil(b.dueDate)??999);
+  });
+  const name = o => `${withCompany ? companyShort(o.companyId)+': ' : ''}${o.title}`;
+  const frase = o => {
+    const du = daysUntil(o.dueDate);
+    if(o.dueDate && du!==null && du<0) return `${name(o)} está vencida desde hace ${Math.abs(du)} días`;
+    return `${name(o)} está en ${STATUS_LABEL[o.status].toLowerCase()}`;
+  };
+  let head;
+  if(!pend.length) head = `<b>${scopeLabel} va en ${h.pct}%</b> y no hay nada urgente que atender. 🎉`;
+  else head = `<b>${scopeLabel} va en ${h.pct}%.</b> Hay ${pend.length} cosa${pend.length===1?'':'s'} que atender:`;
+  const items = pend.slice(0,5).map(o=>`<li><a href="#" onclick="openDetail('${o.id}'); return false;">${escapeHtml(frase(o))}</a></li>`).join('');
+  const more = pend.length>5 ? `<li><a href="#" onclick="setAttention(true); return false;">y ${pend.length-5} más…</a></li>` : '';
+  const next = list.filter(o=>o.dueDate && o.status!=='critico').map(o=>({o,du:daysUntil(o.dueDate)})).filter(x=>x.du!==null && x.du>=0).sort((a,b)=>a.du-b.du)[0];
+  const nextTxt = next ? `<div class="ps-next">Lo próximo que vence: <a href="#" onclick="openDetail('${next.o.id}'); return false;">${escapeHtml(name(next.o))}</a>, ${next.du===0?'hoy':'en '+next.du+' día'+(next.du===1?'':'s')} (${fmtDate(next.o.dueDate)}).</div>` : '';
+  return `<div class="plain-summary" id="tour-summary">
+    <div class="ps-ico">${icon(pend.length? 'info':'check')}</div>
+    <div class="ps-body"><div class="ps-head">${head}</div>${items||more ? `<ul>${items}${more}</ul>`:''}${nextTxt}</div>
+  </div>`;
+}
+function setAttention(v){ attentionOnly = (v===undefined) ? !attentionOnly : v; if(attentionOnly){ ENTITY_DEFS.forEach(e=>openFolders.add(e.id)); } render(); }
+
+// ---------- barra superior ----------
+function changesSinceVisit(){
+  if(!PREV_VISIT || !historyAll) return [];
+  const since = new Date(PREV_VISIT);
+  return (historyAll||[]).filter(h=>new Date(h.changed_at) > since)
+    .sort((a,b)=>new Date(b.changed_at)-new Date(a.changed_at)).slice(0,40);
+}
+function renderTopbar(){
+  const ch = changesSinceVisit();
+  const badge = (!bellSeen && ch.length) ? `<span class="bell-badge">${ch.length>9?'9+':ch.length}</span>` : '';
+  return `<div class="topbar">
+    <button class="tb-search" id="tour-search" onclick="openSearch()">${icon('search','tb-ico')}<span>Buscar obligación, empresa…</span><kbd>Ctrl K</kbd></button>
+    <div class="tb-right">
+      <button class="tb-btn ${attentionOnly?'on':''}" id="tour-attention" onclick="setAttention()" title="Mostrar solo lo vencido, crítico o urgente">${icon('alert','tb-ico')}<span>${attentionOnly?'Viendo solo pendientes':'Solo lo que requiere atención'}</span></button>
+      <div style="position:relative;">
+        <button class="tb-btn icon-only" id="tour-bell" onclick="toggleBell()" title="Qué cambió desde tu última visita">${icon('bell','tb-ico')}${badge}</button>
+        ${bellOpen ? renderBellPanel(ch) : ''}
+      </div>
+      <button class="tb-btn" id="tour-director" onclick="setView('director')" title="Vista limpia para dirección">${icon('chart','tb-ico')}<span>Vista Director</span></button>
+      <button class="tb-btn" onclick="printReport()" title="Reporte en PDF">${icon('doc','tb-ico')}<span>Reporte PDF</span></button>
+      <button class="tb-btn icon-only" onclick="startTour()" title="Recorrido guiado">?</button>
+    </div>
+  </div>`;
+}
+function renderBellPanel(ch){
+  const when = PREV_VISIT ? new Date(PREV_VISIT).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'}) : null;
+  let html = `<div class="bell-panel" onclick="event.stopPropagation()"><div class="bell-head">Qué cambió ${when ? 'desde tu última visita<br><span>'+when+'</span>' : ''}</div>`;
+  if(historyAll===null) html += `<div class="bell-empty">Cargando cambios…</div>`;
+  else if(!PREV_VISIT) html += `<div class="bell-empty">Es tu primera visita en este navegador. A partir de ahora aquí verás los cambios nuevos.</div>`;
+  else if(!ch.length) html += `<div class="bell-empty">Sin cambios desde tu última visita.</div>`;
+  else ch.forEach(h=>{
+    const o = allObligations.find(x=>x.id===h.obligation_id);
+    const who = /robot/i.test(h.changed_by||'') ? '🤖 Robot' : (h.changed_by||'').split('@')[0];
+    html += `<a class="bell-item" href="#" onclick="openDetail('${h.obligation_id}'); return false;">
+      <span class="pill ${h.status}" style="cursor:pointer;padding:1px 8px;font-size:10.5px;">${STATUS_LABEL[h.status]||h.status}</span>
+      <span class="bell-txt"><b>${escapeHtml(companies.length>1 && (h.company_id||o?.companyId) ? companyShort(h.company_id||o.companyId)+' · ' : '')}${escapeHtml(h.obligation_title || o?.title || 'Obligación')}</b>
+        ${h.previous_status ? `pasó de ${escapeHtml((STATUS_LABEL[h.previous_status]||h.previous_status).toLowerCase())} a ${escapeHtml((STATUS_LABEL[h.status]||h.status).toLowerCase())}` : 'nueva'}
+        <span class="bell-when">${new Date(h.changed_at).toLocaleString('es-MX',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})} · ${escapeHtml(who||'—')}</span></span></a>`;
+  });
+  return html + `</div>`;
+}
+function toggleBell(){ bellOpen = !bellOpen; bellSeen = true; if(historyAll===null) loadAllHistory(currentView); render(); }
+
+// ---------- 4. panel de detalle ----------
+function openDetail(id){
+  const o = allObligations.find(x=>x.id===id);
+  if(!o) return;
+  searchOpen = false; bellOpen = false;
+  if((o.companyId||'lumina')!==currentCompany){ currentCompany = o.companyId||'lumina'; try{ localStorage.setItem('lumina_company', currentCompany); }catch(e){} applyCompany(); vizAnimated.clear(); }
+  detailId = id;
+  if(!statusHistoryData[id]){
+    supabaseClient.from('status_history').select('*').eq('obligation_id', id).order('changed_at', { ascending: false })
+      .then(({data, error})=>{ statusHistoryData[id] = error ? [] : (data||[]); if(detailId===id) render(); });
+  }
+  render();
+}
+function closeDetail(){ detailId = null; render(); }
+function goToFolder(id){
+  const o = allObligations.find(x=>x.id===id); if(!o) return;
+  const ent = ENTITY_DEFS.find(e=>e.id===o.entity);
+  detailId = null;
+  currentView = ent && ent.category ? ent.category : 'fiscal';
+  render(); jumpToEntity(o.entity);
+}
+function renderDetail(){
+  const o = allObligations.find(x=>x.id===detailId);
+  if(!o) return '';
+  const ent = ENTITY_DEFS.find(e=>e.id===o.entity);
+  const g = glossaryFor(o.title)[0];
+  const hist = statusHistoryData[o.id];
+  const docs = allDocumentsAll.filter(d=>d.obligation_id===o.id).sort((a,b)=>String(b.uploaded_at).localeCompare(String(a.uploaded_at)));
+  const timeline = parseNotesTimeline(o.notes);
+  const thumb = o.documentUrl && thumbCache[o.documentUrl] && thumbCache[o.documentUrl]!=='error' ? thumbCache[o.documentUrl] : null;
+  return `<div class="drawer-back" onclick="closeDetail()"></div>
+  <aside class="drawer" role="dialog" aria-label="Detalle de la obligación">
+    <div class="dr-head">
+      <div style="min-width:0;">
+        <div class="dr-eyebrow">${escapeHtml(companyShort(o.companyId))} · ${escapeHtml(ent?ent.name:o.entity)}</div>
+        <h2 class="dr-title">${escapeHtml(o.title)}</h2>
+      </div>
+      <button class="icon-btn" style="opacity:1;font-size:18px;" onclick="closeDetail()" title="Cerrar (Esc)">✕</button>
+    </div>
+    <div class="dr-status st-${o.status}">
+      <span class="pill ${o.status}" style="cursor:default;">${STATUS_LABEL[o.status]}</span>
+      <span>${escapeHtml(statusExplanation(o))}</span>
+    </div>
+    ${g ? `<div class="dr-gloss"><b>¿Qué es?</b> ${escapeHtml(g.def)}</div>` : ''}
+    <div class="dr-grid">
+      <div><div class="dr-lbl">Vence</div><div>${fmtDate(o.dueDate)}</div></div>
+      <div><div class="dr-lbl">Última verificación</div><div>${fmtDate(o.lastChecked)}</div></div>
+      <div><div class="dr-lbl">Periodicidad</div><div>${escapeHtml(o.periodicity||'—')}</div></div>
+      <div><div class="dr-lbl">Responsable</div><div title="${escapeAttr(o.responsible||'')}">${escapeHtml(o.responsible ? shortPerson(o.responsible) : '—')}</div></div>
+    </div>
+    <div class="dr-sec"><div class="dr-sec-t">${icon('check')}Qué hacer</div>
+      <ol class="dr-steps">${whatToDo(o).map(s=>`<li>${escapeHtml(s)}</li>`).join('')}</ol></div>
+    <div class="dr-sec"><div class="dr-sec-t">${icon('doc')}Evidencia</div>
+      ${o.documentUrl ? `<div class="dr-doc" onclick="viewDocument('${escapeAttr(o.documentUrl)}')">
+          ${thumb ? `<img src="${thumb}" alt="">` : `<img class="doc-thumb loading" data-path="${escapeAttr(o.documentUrl)}" alt="" style="width:100%;height:220px;">`}
+          <div class="dr-doc-name">${escapeHtml(o.documentName||'Ver PDF')} · <b>Abrir PDF ↗</b></div></div>`
+        : `<div class="dr-empty">Sin evidencia adjunta.</div>`}
+      ${docs.length > 1 ? `<div class="dr-lbl" style="margin-top:10px;">Documentos anteriores</div><ul class="dr-docs">${docs.slice(0,8).map(d=>`<li><a href="#" onclick="viewDocument('${escapeAttr(d.document_url)}'); return false;">${escapeHtml(d.document_name||'PDF')}</a><span>${d.uploaded_at ? new Date(d.uploaded_at).toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'}) : ''}</span></li>`).join('')}</ul>` : ''}
+    </div>
+    <div class="dr-sec"><div class="dr-sec-t">${icon('robot')}Notas y verificaciones</div>
+      ${timeline.length ? `<ul class="dr-tl">${timeline.map(t=>`<li><span class="dr-when">${t.when ? escapeHtml(t.when) : 'Nota'}</span>${escapeHtml(t.text)}</li>`).join('')}</ul>` : `<div class="dr-empty">Sin notas.</div>`}
+    </div>
+    <div class="dr-sec"><div class="dr-sec-t">${icon('clock')}Historial de estatus</div>
+      ${!hist ? `<div class="dr-empty">Cargando…</div>` : !hist.length ? `<div class="dr-empty">Sin cambios registrados.</div>` :
+        `<ul class="dr-tl">${hist.slice(0,15).map(h=>`<li><span class="dr-when">${new Date(h.changed_at).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</span>
+          <span class="pill ${h.status}" style="cursor:default;padding:1px 8px;font-size:10.5px;">${STATUS_LABEL[h.status]||h.status}</span>
+          <span style="color:var(--ink-soft);font-size:11.5px;"> ${escapeHtml(/robot/i.test(h.changed_by||'')?'🤖 Robot':(h.changed_by||'—'))}</span></li>`).join('')}</ul>`}
+    </div>
+    <div class="dr-foot"><button onclick="goToFolder('${o.id}')">Ver en su carpeta</button>${isAdmin ? `<button class="primary" onclick="closeDetail(); cycleStatus('${o.id}')">Cambiar estatus</button>` : ''}</div>
+  </aside>`;
+}
+
+// ---------- 5. buscador ----------
+function openSearch(){ searchOpen = true; searchQuery = ''; searchSel = 0; bellOpen = false; render(); setTimeout(()=>{ const i=document.getElementById('searchInput'); if(i) i.focus(); }, 0); }
+function closeSearch(){ searchOpen = false; render(); }
+function norm(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+function searchResults(){
+  const q = norm(searchQuery).trim();
+  const views = [
+    {label:'Grupo · todas las empresas', go:()=>setView('grupo'), kind:'Vista'},
+    {label:'Vista Director', go:()=>setView('director'), kind:'Vista'},
+    ...CATEGORIES.map(c=>({label:c.label, go:()=>setView(c.key), kind:'Sección'})),
+  ];
+  const comps = companies.map(c=>({label:companyShort(c.id), sub:'RFC '+(c.rfc||''), go:()=>setCompany(c.id,'fiscal'), kind:'Empresa'}));
+  const obs = allObligations.map(o=>{
+    const ent = ENTITY_DEFS.find(e=>e.id===o.entity);
+    return {label:o.title, sub:`${companyShort(o.companyId)} · ${ent?ent.name:o.entity}`, status:o.status, go:()=>openDetail(o.id), kind:'Obligación'};
+  });
+  const all = [...comps, ...views, ...obs];
+  if(!q) return [...obs.filter(x=>['critico','urgente'].includes(x.status)).slice(0,6), ...comps].slice(0,10);
+  const words = q.split(/\s+/);
+  return all.filter(x=>{ const hay = norm(x.label+' '+(x.sub||'')+' '+x.kind); return words.every(w=>hay.includes(w)); }).slice(0,12);
+}
+function renderSearch(){
+  const res = searchResults();
+  if(searchSel >= res.length) searchSel = Math.max(0, res.length-1);
+  window.__searchRes = res;
+  return `<div class="search-back" onclick="closeSearch()"></div>
+  <div class="search-box" role="dialog" aria-label="Buscar">
+    <input id="searchInput" placeholder="Escribe: DIOT, Vantage, opinión IMSS, buzón…" value="${escapeAttr(searchQuery)}"
+      oninput="searchQuery=this.value; searchSel=0; refreshSearch();" onkeydown="searchKey(event)" autocomplete="off">
+    <div id="searchList">${renderSearchList(res)}</div>
+    <div class="search-foot">↑ ↓ para moverte · Enter para abrir · Esc para cerrar</div>
+  </div>`;
+}
+function renderSearchList(res){
+  if(!res.length) return `<div class="search-empty">Sin resultados para "${escapeHtml(searchQuery)}".</div>`;
+  return res.map((r,i)=>`<div class="search-item ${i===searchSel?'sel':''}" onmouseenter="searchSel=${i}; refreshSearch(true);" onclick="pickSearch(${i})">
+      <span class="search-kind">${r.kind}</span>
+      <span class="search-label">${escapeHtml(r.label)}${r.sub ? `<span>${escapeHtml(r.sub)}</span>` : ''}</span>
+      ${r.status ? `<span class="pill ${r.status}" style="cursor:pointer;padding:1px 8px;font-size:10.5px;">${STATUS_LABEL[r.status]}</span>` : ''}
+    </div>`).join('');
+}
+function refreshSearch(){ const res = searchResults(); window.__searchRes = res; const l = document.getElementById('searchList'); if(l) l.innerHTML = renderSearchList(res); }
+function searchKey(e){
+  const res = window.__searchRes || [];
+  if(e.key==='ArrowDown'){ e.preventDefault(); searchSel = Math.min(res.length-1, searchSel+1); refreshSearch(); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); searchSel = Math.max(0, searchSel-1); refreshSearch(); }
+  else if(e.key==='Enter'){ e.preventDefault(); pickSearch(searchSel); }
+  else if(e.key==='Escape'){ closeSearch(); }
+}
+function pickSearch(i){ const r = (window.__searchRes||[])[i]; if(!r) return; searchOpen = false; r.go(); }
+document.addEventListener('keydown', (e)=>{
+  if((e.ctrlKey||e.metaKey) && (e.key==='k' || e.key==='K')){ e.preventDefault(); if(document.getElementById('app') && !document.getElementById('app').classList.contains('hidden')) openSearch(); }
+  else if(e.key==='Escape'){
+    if(tourStep>=0){ endTour(); } else if(searchOpen){ closeSearch(); } else if(detailId){ closeDetail(); } else if(bellOpen){ bellOpen=false; render(); }
+  }
+});
+document.addEventListener('click', (e)=>{ if(bellOpen && !e.target.closest('#tour-bell') && !e.target.closest('.bell-panel')){ bellOpen=false; render(); } });
+
+// ---------- 7. vista director ----------
+function renderDirectorView(){
+  const fiscalIds = new Set(ENTITY_DEFS.filter(e=>e.category==='fiscal').map(e=>e.id));
+  const list = allObligations.filter(o=>fiscalIds.has(o.entity));
+  const gh = healthOf(list);
+  let html = `<div class="director">
+    <div class="dir-head">
+      <img src="${LUMINA_LOGO}" alt="Lumina">
+      <div><div class="eyebrow" style="margin:0;">Dirección de Compliance · Reporte ejecutivo</div>
+        <h1 style="margin:2px 0 0;">Cumplimiento fiscal del grupo</h1>
+        <div class="dir-date">${(d=>d.charAt(0).toUpperCase()+d.slice(1))(new Date().toLocaleDateString('es-MX',{weekday:'long', day:'numeric', month:'long', year:'numeric'}))}</div></div>
+      <div class="dir-big ${gh.cls}"><div>${gh.pct===null?'—':gh.pct+'%'}</div><span>cumplimiento</span></div>
+    </div>
+    ${plainSummary(list, 'El grupo', true)}
+    <div class="dir-grid">`;
+  companies.forEach(co=>{
+    const l = list.filter(o=>(o.companyId||'lumina')===co.id);
+    const h = healthOf(l);
+    const pend = l.filter(needsAttention);
+    const sem = h.pct===null ? 'gray' : h.pct>=90 ? 'green' : h.pct>=70 ? 'amber' : 'red';
+    const semTxt = {green:'En orden', amber:'Requiere atención', red:'En riesgo', gray:'Sin datos'}[sem];
+    html += `<div class="dir-card" onclick="setCompany('${co.id}','fiscal')">
+      <div class="dir-light ${sem}"><i></i><i></i><i></i></div>
+      <div class="dir-co">${escapeHtml(companyShort(co.id))}</div>
+      <div class="dir-pct">${h.pct===null?'—':h.pct+'%'}</div>
+      <div class="dir-sem ${sem}">${semTxt}</div>
+      <div class="dir-pend">${pend.length ? pend.slice(0,3).map(o=>`• ${escapeHtml(o.title)}`).join('<br>') + (pend.length>3?`<br>• y ${pend.length-3} más`:'') : 'Sin pendientes'}</div>
+    </div>`;
+  });
+  html += `</div>
+    <div class="dir-foot">Vista de solo lectura · Haz clic en una empresa para ver su detalle · <a href="#" onclick="printReport(); return false;">Descargar reporte PDF</a></div>
+  </div>`;
+  return html;
+}
+
+// ---------- 8. reporte PDF ----------
+function printReport(){
+  const group = currentView==='grupo' || currentView==='director';
+  const fiscalIds = new Set(ENTITY_DEFS.filter(e=>e.category==='fiscal').map(e=>e.id));
+  const comps = group ? companies : companies.filter(c=>c.id===currentCompany);
+  const list = allObligations.filter(o=>fiscalIds.has(o.entity) && comps.some(c=>c.id===(o.companyId||'lumina')));
+  const gh = healthOf(list);
+  const pend = list.filter(needsAttention).sort((a,b)=>(daysUntil(a.dueDate)??999)-(daysUntil(b.dueDate)??999));
+  const charts = Object.values(vizCharts).map(ch=>{ try{ return ch.toBase64Image('image/png', 1); }catch(e){ return null; } }).filter(Boolean).slice(0,3);
+  const titulo = group ? 'Grupo · Cumplimiento fiscal' : companyById(currentCompany).name;
+  let html = `<div id="print-report">
+    <div class="pr-head"><img src="${LUMINA_LOGO}" alt=""><div><div class="pr-eyebrow">Dirección de Compliance · Reporte de cumplimiento</div>
+      <div class="pr-title">${escapeHtml(titulo)}</div><div class="pr-date">Generado el ${new Date().toLocaleString('es-MX',{dateStyle:'long',timeStyle:'short'})}</div></div>
+      <div class="pr-pct">${gh.pct===null?'—':gh.pct+'%'}</div></div>
+    <div class="pr-summary">${plainSummary(list, group?'El grupo':'La empresa', group).replace(/<a [^>]*>|<\/a>/g,'')}</div>
+    <h3>Cumplimiento por empresa</h3>
+    <table class="pr-table"><thead><tr><th>Empresa</th><th>RFC</th><th>Cumplimiento</th><th>Obligaciones</th><th>Pendientes</th></tr></thead><tbody>
+    ${comps.map(c=>{ const l=list.filter(o=>(o.companyId||'lumina')===c.id); const h=healthOf(l); return `<tr><td>${escapeHtml(c.name)}</td><td>${escapeHtml(c.rfc||'')}</td><td><b>${h.pct===null?'—':h.pct+'%'}</b></td><td>${l.length}</td><td>${l.filter(needsAttention).length}</td></tr>`; }).join('')}
+    </tbody></table>
+    ${charts.length ? `<div class="pr-charts">${charts.map(src=>`<img src="${src}" alt="">`).join('')}</div>` : ''}
+    <h3>Pendientes (${pend.length})</h3>
+    ${pend.length ? `<table class="pr-table"><thead><tr>${group?'<th>Empresa</th>':''}<th>Obligación</th><th>Estatus</th><th>Vence</th><th>Qué hacer</th></tr></thead><tbody>
+      ${pend.map(o=>`<tr>${group?`<td>${escapeHtml(companyShort(o.companyId))}</td>`:''}<td>${escapeHtml(o.title)}</td><td>${STATUS_LABEL[o.status]}</td><td>${fmtDate(o.dueDate)}</td><td>${escapeHtml(whatToDo(o)[0]||'')}</td></tr>`).join('')}
+    </tbody></table>` : '<p>Sin pendientes.</p>'}
+    <h3>Detalle de obligaciones</h3>
+    <table class="pr-table small"><thead><tr>${group?'<th>Empresa</th>':''}<th>Institución</th><th>Obligación</th><th>Estatus</th><th>Vence</th><th>Verificada</th></tr></thead><tbody>
+      ${list.map(o=>{ const e=ENTITY_DEFS.find(x=>x.id===o.entity); return `<tr>${group?`<td>${escapeHtml(companyShort(o.companyId))}</td>`:''}<td>${escapeHtml(e?e.name:o.entity)}</td><td>${escapeHtml(o.title)}</td><td>${STATUS_LABEL[o.status]}</td><td>${fmtDate(o.dueDate)}</td><td>${fmtDate(o.lastChecked)}</td></tr>`; }).join('')}
+    </tbody></table>
+    <div class="pr-foot">Fuente: Dashboard de Cumplimiento Lumina. Las verificaciones automáticas las realizan los robots en los portales del SAT, IMSS e Infonavit.</div>
+  </div>`;
+  const old = document.getElementById('print-report'); if(old) old.remove();
+  document.body.insertAdjacentHTML('beforeend', html);
+  document.body.classList.add('printing-report');
+  const done = ()=>{ document.body.classList.remove('printing-report'); const r=document.getElementById('print-report'); if(r) r.remove(); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(()=>window.print(), 150);
+}
+
+// ---------- 9. recorrido guiado ----------
+const TOUR = [
+  {sel:'#companySelect', title:'Elige la empresa', text:'Aquí cambias entre las empresas del grupo. Todo el tablero muestra la empresa elegida.'},
+  {sel:'.nav-item', title:'Secciones', text:'"Grupo" muestra las 5 empresas juntas. Debajo están las secciones de cumplimiento de la empresa elegida.'},
+  {sel:'#tour-summary', title:'Resumen en palabras', text:'Lo más importante del día, escrito en lenguaje sencillo. Haz clic en cualquier punto para ver su detalle.'},
+  {sel:'#tour-attention', title:'Solo lo que requiere atención', text:'Oculta lo que está al corriente y deja solo lo vencido, crítico o urgente.'},
+  {sel:'.pill', title:'Semáforo de cada obligación', text:'Verde = al corriente · Amarillo/naranja = revisar · Rojo = crítico. Haz clic en "Ver detalle" para saber qué hacer.'},
+  {sel:'.robots', title:'Robots', text:'Revisan solos los portales del SAT, IMSS e Infonavit y actualizan el tablero. Aquí ves cuándo corrieron y cuándo vuelven a correr.'},
+  {sel:'#tour-search', title:'Buscador', text:'Presiona Ctrl + K y escribe lo que buscas: una obligación, una empresa o una sección.'},
+  {sel:'#tour-bell', title:'Qué cambió', text:'Te muestra los cambios desde tu última visita: lo que actualizaron los robots o tu equipo.'},
+  {sel:'#tour-director', title:'Vista Director y reporte', text:'Una pantalla limpia para dirección, y un reporte en PDF listo para mandar por correo.'},
+];
+function startTour(){ detailId=null; searchOpen=false; bellOpen=false; if(!CATEGORIES.some(c=>c.key===currentView)) currentView='fiscal'; tourStep = 0; render(); }
+function endTour(){ tourStep = -1; try{ localStorage.setItem('lumina_tour_done','1'); }catch(e){} const t=document.getElementById('tour'); if(t) t.remove(); }
+function tourMove(d){ tourStep += d; if(tourStep<0) tourStep=0; if(tourStep>=TOUR.length){ endTour(); return; } placeTour(); }
+function placeTour(){
+  const old = document.getElementById('tour'); if(old) old.remove();
+  if(tourStep<0) return;
+  let step = TOUR[tourStep], el = document.querySelector(step.sel);
+  while(!el && tourStep < TOUR.length-1){ tourStep++; step = TOUR[tourStep]; el = document.querySelector(step.sel); }
+  if(!el){ endTour(); return; }
+  el.scrollIntoView({block:'center', behavior:'instant'});
+  const r = el.getBoundingClientRect();
+  const pad = 6;
+  const below = r.bottom + 190 < window.innerHeight;
+  const left = Math.min(Math.max(12, r.left), window.innerWidth - 340);
+  const top = below ? r.bottom + 12 : Math.max(12, r.top - 178);
+  document.body.insertAdjacentHTML('beforeend', `<div id="tour">
+    <div class="tour-spot" style="left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px;"></div>
+    <div class="tour-card" style="left:${left}px;top:${top}px;">
+      <div class="tour-n">${tourStep+1} de ${TOUR.length}</div>
+      <div class="tour-t">${escapeHtml(step.title)}</div>
+      <div class="tour-x">${escapeHtml(step.text)}</div>
+      <div class="tour-btns"><a href="#" onclick="endTour(); return false;">Saltar</a>
+        <span>${tourStep>0?'<button onclick="tourMove(-1)">Atrás</button>':''}<button class="primary" onclick="tourMove(1)">${tourStep===TOUR.length-1?'Terminar':'Siguiente'}</button></span></div>
+    </div></div>`);
+}
+
 function countsForCategory(category){
   const entityIds = new Set(ENTITY_DEFS.filter(e=>e.category===category).map(e=>e.id));
   const c = {critico:0, urgente:0, medio:0, bajo:0, ok:0};
@@ -2506,6 +3106,7 @@ function renderCategoryView(category){
   });
   html += `</div>`;
 
+  html += plainSummary(categoryObligations(category), companyShort(currentCompany), false);
   html += renderCategoryVisuals(category);
 
   if(category==='fiscal') html += renderRobotsPanel();
@@ -2513,7 +3114,7 @@ function renderCategoryView(category){
   // toolbar
   html += `<div class="toolbar">
     <div style="font-family:'Public Sans',sans-serif;font-size:11px;color:var(--ink-soft);">
-      ${activeFilter ? 'Filtrando: '+STATUS_LABEL[activeFilter] : 'Mostrando todas las obligaciones'}
+      ${attentionOnly ? 'Mostrando solo lo que requiere atención · <a href="#" onclick="setAttention(false); return false;">ver todo</a>' : activeFilter ? 'Filtrando: '+STATUS_LABEL[activeFilter] : 'Mostrando todas las obligaciones'}
     </div>
     <div class="toolbar-right">
       <button onclick="exportCSV()">Exportar CSV</button>
@@ -2526,7 +3127,9 @@ function renderCategoryView(category){
   if(entitiesInSection.length===0){
     html += `<div class="empty-note">Sin dependencias en esta categoría todavía. ${isAdmin ? 'Agrega una desde "Dependencias".' : ''}</div>`;
   } else {
-    entitiesInSection.forEach(ent=>{
+    const shown = entitiesInSection.filter(ent=>!attentionOnly || obligations.some(o=>o.entity===ent.id && needsAttention(o)));
+    if(attentionOnly && !shown.length) html += `<div class="empty-note">🎉 Nada que requiera atención en esta sección.</div>`;
+    shown.forEach(ent=>{
       html += renderEntityFolder(ent, category==='operativo');
     });
   }
@@ -3117,6 +3720,7 @@ function render(){
 
   const navItems = [
     ...(companies.length > 1 ? [{key:'grupo', label:'Grupo · todas las empresas'}] : []),
+    {key:'director', label:'Vista Director'},
     ...CATEGORIES.map(c=>({key:c.key, label:c.label})),
     {key:'overview', label:'Resumen General'},
     {key:'semaforo', label:'Semáforo'},
@@ -3148,7 +3752,8 @@ function render(){
 
   let mainHtml;
   const categoryKeys = CATEGORIES.map(c=>c.key);
-  if(currentView === 'grupo') mainHtml = renderGroupView();
+  if(currentView === 'director') mainHtml = renderDirectorView();
+  else if(currentView === 'grupo') mainHtml = renderGroupView();
   else if(currentView === 'entities') mainHtml = renderEntitiesView();
   else if(currentView === 'settings') mainHtml = renderSettingsView();
   else if(currentView === 'reports') mainHtml = renderReportsView();
@@ -3158,11 +3763,14 @@ function render(){
   else if(categoryKeys.includes(currentView)) mainHtml = renderCategoryView(currentView);
   else mainHtml = renderCategoryView('fiscal');
 
-  app.innerHTML = `<div class="shell"><nav class="sidebar">${sidebarHtml}</nav><div class="wrap">${mainHtml}</div></div>`;
+  app.innerHTML = `<div class="shell"><nav class="sidebar">${sidebarHtml}</nav><div class="wrap">${renderTopbar()}${mainHtml}</div></div>${detailId ? renderDetail() : ''}${searchOpen ? renderSearch() : ''}`;
+  if(searchOpen){ const si=document.getElementById('searchInput'); if(si){ si.focus(); si.setSelectionRange(si.value.length, si.value.length); } }
+  if(tourStep>=0) setTimeout(placeTour, 60);
 
   if(currentView === 'reports') initReportsCharts();
   if(CATEGORIES.some(c=>c.key===currentView)) initCategoryVisuals(currentView);
   else if(currentView==='grupo') initGroupCharts();
+  else if(currentView==='director') destroyVizCharts();
   else destroyVizCharts();
   hydrateThumbs();
 
