@@ -713,7 +713,9 @@
   .cf-row label{display:flex;flex-direction:column;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;gap:4px;}
   .cf-row input, .cf-row select{font-family:'Public Sans',sans-serif;font-size:13px;padding:7px 9px;border:1px solid var(--line-strong);border-radius:8px;background:#fff;color:var(--ink);text-transform:none;letter-spacing:0;font-weight:400;}
   .cf-q{flex:1;min-width:200px;} .cf-q input{width:100%;}
-  .cf-xls{margin-left:auto;display:inline-flex;align-items:center;gap:6px;}
+  .cf-xls{margin-left:auto;display:inline-flex;align-items:center;gap:8px;}
+  .cf-xls button{display:inline-flex;align-items:center;gap:6px;}
+  iframe.cf-pdf{width:100%;height:calc(100vh - 260px);min-height:520px;border:1px solid var(--line);border-radius:10px;background:#525659;}
   .cf-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px;margin-bottom:16px;}
   .cf-kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
   .cf-kpi.warn{border-left:4px solid var(--medio);}
@@ -3262,7 +3264,8 @@ function renderCfdiView(){
       <label>Estatus<select onchange="setCfdiFilter('estatus', this.value)">
         <option value="" ${!f.estatus?'selected':''}>Todos</option><option value="vigente" ${f.estatus==='vigente'?'selected':''}>Vigentes</option><option value="cancelado" ${f.estatus==='cancelado'?'selected':''}>Cancelados</option></select></label>
       <label class="cf-q">Buscar<input id="cfdiSearch" type="search" placeholder="Escribe RFC, nombre, UUID o folio…" value="${escapeAttr(f.q)}" oninput="cfdiSearchInput(this.value)"></label>
-      <button class="primary cf-xls" onclick="exportCfdiExcel()" ${cfdiState.exporting?'disabled':''}>${icon('doc','tb-ico')} ${cfdiState.exporting?'Generando Excel…':'Descargar Excel'}</button>
+      <span class="cf-xls"><button id="cfdiZipBtn" onclick="exportCfdiZip()" ${cfdiState.zipping?'disabled':''} title="ZIP con XML y PDF de los CFDI filtrados (hasta 200)">${cfdiState.zipping ? escapeHtml(cfdiState.zipping) : 'XML + PDF (ZIP)'}</button>
+      <button class="primary" onclick="exportCfdiExcel()" ${cfdiState.exporting?'disabled':''}>${icon('doc','tb-ico')} ${cfdiState.exporting?'Generando Excel…':'Descargar Excel'}</button></span>
     </div>
     ${renderCfdiChips()}
   </div>`;
@@ -3350,7 +3353,7 @@ function renderCfdiView(){
         <td class="num" data-label="Total"><b>${money(tot)}</b>${c.moneda && !['MXN','XXX'].includes(c.moneda)?`<div class="cf-rfc">${c.moneda} · TC ${Number(c.tipo_cambio).toFixed(4)}</div>`:''}</td>
         <td data-label="Estatus"><span class="badge ${c.estatus==='cancelado'?'bad':'ok'}">${c.estatus==='cancelado'?'Cancelado':'Vigente'}</span>${efos?'<div><span class="badge bad" title="Validación EFOS del SAT">EFOS</span></div>':''}
           <div class="cf-rfc">${c.ultima_validacion ? 'validado '+new Date(c.ultima_validacion).toLocaleDateString('es-MX',{day:'2-digit',month:'short'}) : 'sin validar'}</div></td>
-        <td class="row-actions" onclick="event.stopPropagation()"><a class="link-soft" href="#" onclick="openCfdi('${c.uuid}'); return false;">Ver</a></td>
+        <td class="row-actions" onclick="event.stopPropagation()"><a class="link-soft" href="#" onclick="openCfdi('${c.uuid}'); return false;">Ver PDF</a></td>
       </tr>`; }).join('')}
     </tbody></table>
     <div class="cf-pager"><button ${cfdiState.page===0?'disabled':''} onclick="cfdiPage(-1)">← Anteriores</button>
@@ -3383,7 +3386,7 @@ function initCfdiView(){
 // ---------- detalle y representación impresa ----------
 async function openCfdi(uuid){
   const row = (cfdiState.data?.rows||[]).find(r=>r.uuid===uuid);
-  cfdiState.detail = row || {uuid}; cfdiState.detailXml = null;
+  cfdiState.detail = row || {uuid}; cfdiState.detailXml = null; cfdiState.pdfUrl = null;
   render();
   if(!row){ const {data} = await supabaseClient.from('cfdi').select('*').eq('uuid', uuid).maybeSingle(); cfdiState.detail = data || {uuid}; render(); }
   const r = cfdiState.detail;
@@ -3392,11 +3395,11 @@ async function openCfdi(uuid){
       const { data, error } = await supabaseClient.storage.from('compliance-docs').createSignedUrl(r.xml_path, 600);
       if(error) throw error;
       const txt = await (await fetch(data.signedUrl)).text();
-      if(cfdiState.detail && cfdiState.detail.uuid===uuid){ cfdiState.detailXml = txt; render(); }
+      if(cfdiState.detail && cfdiState.detail.uuid===uuid){ cfdiState.detailXml = txt; render(); previewCfdiPdf(); }
     }catch(e){ if(cfdiState.detail && cfdiState.detail.uuid===uuid){ cfdiState.detailXml = 'error'; render(); } }
   }
 }
-function closeCfdi(){ cfdiState.detail = null; cfdiState.detailXml = null; render(); }
+function closeCfdi(){ cfdiState.detail = null; cfdiState.detailXml = null; cfdiState.pdfUrl = null; render(); }
 async function downloadCfdiXml(){
   const r = cfdiState.detail; if(!r || !r.xml_path) return;
   const { data, error } = await supabaseClient.storage.from('compliance-docs').createSignedUrl(r.xml_path, 600, { download: `${r.uuid}.xml` });
@@ -3469,7 +3472,9 @@ function renderCfdiDetail(){
   const body = !r.xml_path ? `<div class="dr-empty">Este CFDI no tiene XML guardado.</div>`
     : cfdiState.detailXml===null ? `<div class="dr-empty">Cargando XML…</div>`
     : cfdiState.detailXml==='error' ? `<div class="dr-empty">No se pudo abrir el XML.</div>`
-    : `<div class="ri-wrap">${representacionImpresa(cfdiState.detailXml, r)}</div>`;
+    : cfdiState.pdfUrl && cfdiState.pdfUrl!=='error' ? `<iframe class="cf-pdf" src="${cfdiState.pdfUrl}#view=FitH" title="PDF del CFDI"></iframe>`
+    : cfdiState.pdfUrl==='error' ? `<div class="ri-wrap">${representacionImpresa(cfdiState.detailXml, r)}</div>`
+    : `<div class="dr-empty"><span class="cf-spin"></span> Generando PDF…</div>`;
   return `<div class="drawer-back" onclick="closeCfdi()"></div>
   <aside class="drawer cf-drawer" role="dialog" aria-label="Detalle del CFDI">
     <div class="dr-head"><div style="min-width:0;">
@@ -3486,8 +3491,10 @@ function renderCfdiDetail(){
       <div><div class="dr-lbl">Retenciones</div><div>ISR ${money(Number(r.isr_retenido)+Number(r.pagos_isr_retenido||0))} · IVA ${money(Number(r.iva_retenido)+Number(r.pagos_iva_retenido||0))}</div></div>
     </div>
     <div class="cf-actions">
-      <button class="primary" onclick="printCfdi()" ${!cfdiState.detailXml||cfdiState.detailXml==='error'?'disabled':''}>${icon('doc','tb-ico')} Descargar PDF</button>
+      <button class="primary" onclick="downloadCfdiPdf()" ${!cfdiState.detailXml||cfdiState.detailXml==='error'?'disabled':''}>${icon('doc','tb-ico')} Descargar PDF</button>
       <button onclick="downloadCfdiXml()" ${!r.xml_path?'disabled':''}>${icon('receipt','tb-ico')} Descargar XML</button>
+      ${cfdiState.pdfUrl && cfdiState.pdfUrl!=='error' ? `<a class="link-soft" style="align-self:center;" href="${cfdiState.pdfUrl}" target="_blank" rel="noopener">Abrir en pestaña nueva ↗</a>` : ''}
+      <button onclick="printCfdi()" ${!cfdiState.detailXml||cfdiState.detailXml==='error'?'disabled':''} title="Imprimir">Imprimir</button>
     </div>
     <div class="dr-sec">${body}</div>
   </aside>`;
@@ -3561,6 +3568,288 @@ async function exportCfdiExcel(){
     showSaveError('No se pudo generar el Excel: ' + (e.message||e));
   }
   cfdiState.exporting = false; render();
+}
+
+
+// ===================== PDF de CFDI (gratuito, se genera en el navegador) =====================
+// Usa pdfmake (código abierto, MIT). El XML nunca sale de Lumina: el PDF se arma en tu navegador.
+const CAT = {
+  forma: {'01':'Efectivo','02':'Cheque nominativo','03':'Transferencia electrónica de fondos','04':'Tarjeta de crédito','05':'Monedero electrónico','06':'Dinero electrónico','08':'Vales de despensa','12':'Dación en pago','13':'Pago por subrogación','14':'Pago por consignación','15':'Condonación','17':'Compensación','23':'Novación','24':'Confusión','25':'Remisión de deuda','26':'Prescripción o caducidad','27':'A satisfacción del acreedor','28':'Tarjeta de débito','29':'Tarjeta de servicios','30':'Aplicación de anticipos','31':'Intermediario pagos','99':'Por definir'},
+  metodo: {PUE:'Pago en una sola exhibición', PPD:'Pago en parcialidades o diferido'},
+  uso: {G01:'Adquisición de mercancías',G02:'Devoluciones, descuentos o bonificaciones',G03:'Gastos en general',I01:'Construcciones',I02:'Mobiliario y equipo de oficina por inversiones',I03:'Equipo de transporte',I04:'Equipo de cómputo y accesorios',I05:'Dados, troqueles, moldes, matrices y herramental',I06:'Comunicaciones telefónicas',I07:'Comunicaciones satelitales',I08:'Otra maquinaria y equipo',D01:'Honorarios médicos, dentales y gastos hospitalarios',D02:'Gastos médicos por incapacidad o discapacidad',D03:'Gastos funerales',D04:'Donativos',D05:'Intereses reales por créditos hipotecarios',D06:'Aportaciones voluntarias al SAR',D07:'Primas por seguros de gastos médicos',D08:'Gastos de transportación escolar obligatoria',D09:'Depósitos en cuentas para el ahorro o planes de pensiones',D10:'Pagos por servicios educativos (colegiaturas)',S01:'Sin efectos fiscales',CP01:'Pagos',CN01:'Nómina',P01:'Por definir'},
+  regimen: {'601':'General de Ley Personas Morales','603':'Personas Morales con Fines no Lucrativos','605':'Sueldos y Salarios e Ingresos Asimilados a Salarios','606':'Arrendamiento','607':'Enajenación o Adquisición de Bienes','608':'Demás ingresos','610':'Residentes en el Extranjero sin Establecimiento Permanente en México','611':'Ingresos por Dividendos','612':'Personas Físicas con Actividades Empresariales y Profesionales','614':'Ingresos por intereses','615':'Ingresos por obtención de premios','616':'Sin obligaciones fiscales','620':'Sociedades Cooperativas de Producción','621':'Incorporación Fiscal','622':'Actividades Agrícolas, Ganaderas, Silvícolas y Pesqueras','623':'Opcional para Grupos de Sociedades','624':'Coordinados','625':'Actividades Empresariales a través de Plataformas Tecnológicas','626':'Régimen Simplificado de Confianza'},
+  relacion: {'01':'Nota de crédito de los documentos relacionados','02':'Nota de débito de los documentos relacionados','03':'Devolución de mercancía sobre facturas o traslados previos','04':'Sustitución de los CFDI previos','05':'Traslados de mercancías facturados previamente','06':'Factura generada por los traslados previos','07':'CFDI por aplicación de anticipo'},
+  objeto: {'01':'No objeto de impuesto','02':'Sí objeto de impuesto','03':'Sí objeto, no obligado al desglose','04':'Sí objeto, no causa impuesto','05':'Sí objeto, IVA crédito PODEBI'},
+  exportacion: {'01':'No aplica','02':'Definitiva con clave A1','03':'Temporal','04':'Definitiva con clave distinta a A1'},
+  impuesto: {'001':'ISR','002':'IVA','003':'IEPS'},
+  periodicidad: {'01':'Diario','02':'Semanal','03':'Quincenal','04':'Mensual','05':'Bimestral'},
+};
+const cat = (tabla, v) => v ? (CAT[tabla][v] ? `${v} · ${CAT[tabla][v]}` : v) : '—';
+
+function numeroALetras(valor, moneda){
+  const U = ['','UN','DOS','TRES','CUATRO','CINCO','SEIS','SIETE','OCHO','NUEVE','DIEZ','ONCE','DOCE','TRECE','CATORCE','QUINCE','DIECISÉIS','DIECISIETE','DIECIOCHO','DIECINUEVE','VEINTE','VEINTIÚN','VEINTIDÓS','VEINTITRÉS','VEINTICUATRO','VEINTICINCO','VEINTISÉIS','VEINTISIETE','VEINTIOCHO','VEINTINUEVE'];
+  const D = ['','','','TREINTA','CUARENTA','CINCUENTA','SESENTA','SETENTA','OCHENTA','NOVENTA'];
+  const C = ['','CIENTO','DOSCIENTOS','TRESCIENTOS','CUATROCIENTOS','QUINIENTOS','SEISCIENTOS','SETECIENTOS','OCHOCIENTOS','NOVECIENTOS'];
+  const cientos = n => { if(n===0) return ''; if(n===100) return 'CIEN'; const c=Math.floor(n/100), r=n%100; let t = C[c]; if(r){ t += (t?' ':'') + (r<30 ? U[r] : D[Math.floor(r/10)] + (r%10 ? ' Y ' + U[r%10] : '')); } return t; };
+  const entero = n => {
+    if(n===0) return 'CERO';
+    const mill = Math.floor(n/1e6), miles = Math.floor((n%1e6)/1000), resto = n%1000; const p = [];
+    if(mill) p.push(mill===1 ? 'UN MILLÓN' : entero(mill) + ' MILLONES');
+    if(miles) p.push(miles===1 ? 'MIL' : cientos(miles) + ' MIL');
+    if(resto) p.push(cientos(resto));
+    return p.join(' ');
+  };
+  const v = Math.round((Number(valor)||0)*100)/100;
+  const ent = Math.floor(v), cent = Math.round((v-ent)*100);
+  const mon = (moneda||'MXN').toUpperCase();
+  const nombre = mon==='MXN' ? (ent===1?'PESO':'PESOS') : mon==='USD' ? (ent===1?'DÓLAR':'DÓLARES') : mon==='EUR' ? 'EUROS' : mon;
+  const sufijo = mon==='MXN' ? 'M.N.' : mon;
+  let txt = entero(ent);
+  if(/MILLÓN$|MILLONES$/.test(txt)) txt += ' DE';
+  return `${txt} ${nombre} ${String(cent).padStart(2,'0')}/100 ${sufijo}`;
+}
+
+function parseCfdiXml(xmlText){
+  const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+  const comp = doc.documentElement;
+  if(!comp || comp.localName!=='Comprobante') throw new Error('No es un CFDI');
+  const A = xmlAttrs, K = xmlKids;
+  const impNodo = K(comp,'Impuestos')[0];
+  const nomina = xmlFind(comp,'Nomina');
+  const nomRec = nomina ? K(nomina,'Receptor')[0] : null;
+  const nomEmi = nomina ? K(nomina,'Emisor')[0] : null;
+  const percep = nomina ? K(K(nomina,'Percepciones')[0],'Percepcion').map(A) : [];
+  const deduc = nomina ? K(K(nomina,'Deducciones')[0],'Deduccion').map(A) : [];
+  const otros = nomina ? K(K(nomina,'OtrosPagos')[0],'OtroPago').map(A) : [];
+  return {
+    C: A(comp), E: A(K(comp,'Emisor')[0]), R: A(K(comp,'Receptor')[0]), T: A(xmlFind(comp,'TimbreFiscalDigital')),
+    relacionados: K(comp,'CfdiRelacionados').map(g=>({tipo:A(g).TipoRelacion, uuids:K(g,'CfdiRelacionado').map(x=>A(x).UUID)})),
+    conceptos: K(K(comp,'Conceptos')[0],'Concepto').map(c=>{ const ci=K(c,'Impuestos')[0];
+      return {...A(c), tras:K(K(ci,'Traslados')[0],'Traslado').map(A), rets:K(K(ci,'Retenciones')[0],'Retencion').map(A)}; }),
+    traslados: K(K(impNodo,'Traslados')[0],'Traslado').map(A), retenciones: K(K(impNodo,'Retenciones')[0],'Retencion').map(A),
+    impLocales: (()=>{ const l = xmlFind(comp,'ImpuestosLocales'); return l ? {totRet:A(l).TotaldeRetenciones, totTras:A(l).TotaldeTraslados,
+        items:[...l.children].map(x=>({tipo:x.localName, ...A(x)}))} : null; })(),
+    pagos: [...comp.getElementsByTagNameNS('*','Pago')].map(p=>({p:A(p), d:[...p.getElementsByTagNameNS('*','DoctoRelacionado')].map(A)})),
+    pagosTot: A(xmlFind(comp,'Totales')),
+    nomina: nomina ? {N:A(nomina), rec:A(nomRec), emi:A(nomEmi), percep, deduc, otros} : null,
+  };
+}
+
+let pdfLibsReady = null;
+function ensurePdfLibs(){
+  if(window.pdfMake && pdfMake.vfs) return Promise.resolve();
+  if(!pdfLibsReady) pdfLibsReady = loadScript(PDFMAKE_URL).then(()=>loadScript(PDFMAKE_FONTS_URL)).catch(e=>{ pdfLibsReady = null; throw e; });
+  return pdfLibsReady;
+}
+const PDFMAKE_URL = 'https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/pdfmake.min.js';
+const PDFMAKE_FONTS_URL = 'https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/vfs_fonts.js';
+const JSZIP_URL = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+
+function cfdiPdfDef(xmlText, row){
+  const x = parseCfdiXml(xmlText);
+  const {C,E,R,T} = x;
+  const m = v => (v===undefined||v===null||v==='') ? '' : Number(v).toLocaleString('es-MX',{minimumFractionDigits:2, maximumFractionDigits:2});
+  const pct = t => t ? (Number(t)*100).toFixed(4).replace(/\.?0+$/,'') + '%' : '';
+  const imp = c => CAT.impuesto[c] || c;
+  const tipoNombre = (CFDI_TIPOS[C.TipoDeComprobante] || C.TipoDeComprobante || '').toUpperCase();
+  const cancelado = row && row.estatus==='cancelado';
+  const GUINDA = '#ef7b70', GRIS = '#6b6560', LINEA = '#e5e0da';
+  const qr = `https://verificacfdi.facturaelectronica.sat.gob.mx/default.aspx?id=${T.UUID||''}&re=${E.Rfc||''}&rr=${R.Rfc||''}&tt=${C.Total||''}&fe=${(T.SelloCFD||C.Sello||'').slice(-8)}`;
+  const cadenaTfd = `||${T.Version||'1.1'}|${T.UUID||''}|${T.FechaTimbrado||''}|${T.RfcProvCertif||''}|${T.Leyenda?T.Leyenda+'|':''}${T.SelloCFD||''}|${T.NoCertificadoSAT||''}||`;
+  const rfcLumina = (companies.find(c=>c.id==='lumina')||{}).rfc || 'MLU210715R51';
+  const logo = (E.Rfc||'').toUpperCase()===rfcLumina.toUpperCase() && typeof LUMINA_LOGO==='string' ? LUMINA_LOGO : null;
+  const etq = (t) => ({text:t, style:'lbl'});
+  const celda = (l, v) => ({stack:[etq(l), {text: v||'—', style:'val'}]});
+
+  const content = [];
+  // encabezado
+  content.push({ columns: [
+    ...(logo ? [{image: logo, width: 46, margin:[0,0,10,0]}] : []),
+    { width:'*', stack: [ {text: E.Nombre || '', style:'emisor'}, {text: `RFC ${E.Rfc||''}`, style:'val'},
+      {text: `Régimen fiscal: ${cat('regimen', E.RegimenFiscal)}`, style:'small'}, {text: `Lugar de expedición (C.P.): ${C.LugarExpedicion||'—'}`, style:'small'} ] },
+    { width: 190, table: { widths:['*'], body: [
+        [{text: tipoNombre, style:'tipo', fillColor: GUINDA, color:'#fff', alignment:'center'}],
+        [{stack:[ {columns:[{text:'Serie-folio', style:'lbl'},{text:[C.Serie,C.Folio].filter(Boolean).join('-')||'—', style:'valb', alignment:'right'}]},
+                 {columns:[{text:'Fecha de emisión', style:'lbl'},{text:(C.Fecha||'').replace('T',' '), style:'val', alignment:'right'}]},
+                 {columns:[{text:'Versión CFDI', style:'lbl'},{text:C.Version||'', style:'val', alignment:'right'}]},
+                 {columns:[{text:'Exportación', style:'lbl'},{text:cat('exportacion', C.Exportacion), style:'val', alignment:'right'}]} ], margin:[4,3,4,3]}] ] },
+      layout: { hLineColor: ()=>LINEA, vLineColor: ()=>LINEA } },
+  ], columnGap: 10 });
+  content.push({ text: `Folio fiscal (UUID): ${T.UUID||''}`, style:'uuid', margin:[0,8,0,0] });
+  content.push({ canvas:[{type:'line', x1:0, y1:4, x2:515, y2:4, lineWidth:2, lineColor:GUINDA}], margin:[0,2,0,8] });
+
+  // receptor y datos de pago
+  content.push({ columns: [
+    { width:'*', stack: [ {text:'RECEPTOR', style:'sec'}, {text:R.Nombre||'', style:'valb'}, {text:`RFC ${R.Rfc||''}`, style:'val'},
+      ...(R.RegimenFiscalReceptor ? [{text:`Régimen fiscal: ${cat('regimen', R.RegimenFiscalReceptor)}`, style:'small'}] : []),
+      ...(R.DomicilioFiscalReceptor ? [{text:`Domicilio fiscal (C.P.): ${R.DomicilioFiscalReceptor}`, style:'small'}] : []),
+      {text:`Uso del CFDI: ${cat('uso', R.UsoCFDI)}`, style:'small'} ] },
+    { width:'*', stack: [ {text:'DATOS DE PAGO', style:'sec'},
+      {text:`Método de pago: ${cat('metodo', C.MetodoPago)}`, style:'small'}, {text:`Forma de pago: ${cat('forma', C.FormaPago)}`, style:'small'},
+      {text:`Moneda: ${C.Moneda||''}${C.TipoCambio && C.Moneda!=='MXN' ? ` · Tipo de cambio ${C.TipoCambio}` : ''}`, style:'small'},
+      ...(C.CondicionesDePago ? [{text:`Condiciones de pago: ${C.CondicionesDePago}`, style:'small'}] : []) ] },
+  ], columnGap: 16, margin:[0,0,0,8] });
+
+  // relacionados
+  if(x.relacionados.length){
+    content.push({text:'CFDI RELACIONADOS', style:'sec'});
+    x.relacionados.forEach(g=>content.push({text:`${cat('relacion', g.tipo)}: ${g.uuids.join(', ')}`, style:'small', margin:[0,0,0,2]}));
+    content.push({text:' ', fontSize:4});
+  }
+
+  // conceptos
+  const body = [[ 'Clave', 'Cant.', 'Unidad', 'Descripción', 'P. unitario', 'Descuento', 'Importe' ].map(h=>({text:h, style:'th'}))];
+  x.conceptos.forEach(c=>{
+    const imps = [...c.tras.map(t=>`Traslado ${imp(t.Impuesto)} ${t.TipoFactor==='Exento'?'Exento':pct(t.TasaOCuota)} · base ${m(t.Base)} · ${m(t.Importe)}`),
+                  ...c.rets.map(t=>`Retención ${imp(t.Impuesto)} ${pct(t.TasaOCuota)} · base ${m(t.Base)} · ${m(t.Importe)}`)];
+    body.push([ {text:c.ClaveProdServ||'', style:'td'}, {text:c.Cantidad||'', style:'td'}, {text:[c.ClaveUnidad,c.Unidad].filter(Boolean).join(' '), style:'td'},
+      {stack:[ {text:c.Descripcion||'', style:'td'}, ...(c.NoIdentificacion?[{text:`No. identificación: ${c.NoIdentificacion}`, style:'tdsm'}]:[]),
+               ...(c.ObjetoImp?[{text:cat('objeto', c.ObjetoImp), style:'tdsm'}]:[]), ...imps.map(t=>({text:t, style:'tdsm'})) ]},
+      {text:m(c.ValorUnitario), style:'td', alignment:'right'}, {text:c.Descuento?m(c.Descuento):'', style:'td', alignment:'right'}, {text:m(c.Importe), style:'td', alignment:'right'} ]);
+  });
+  content.push({ table:{ headerRows:1, widths:[48,30,40,'*',58,46,62], body }, layout:{ fillColor:(i)=> i===0 ? '#f6f3ef' : (i%2===0 ? '#fcfbf9' : null),
+    hLineColor:()=>LINEA, vLineWidth:()=>0, hLineWidth:(i,node)=> i===0||i===1||i===node.table.body.length ? 1 : 0.5, paddingTop:()=>3, paddingBottom:()=>3 }, margin:[0,0,0,8] });
+
+  // complemento de pagos
+  if(x.pagos.length){
+    content.push({text:'COMPLEMENTO DE PAGO', style:'sec'});
+    x.pagos.forEach(({p,d})=>{
+      content.push({text:`Fecha de pago ${(p.FechaPago||'').replace('T',' ')} · Forma ${cat('forma', p.FormaDePagoP)} · Monto ${m(p.Monto)} ${p.MonedaP||''}${p.TipoCambioP && p.MonedaP!=='MXN'?` · TC ${p.TipoCambioP}`:''}${p.NumOperacion?` · Operación ${p.NumOperacion}`:''}`, style:'small', margin:[0,2,0,2]});
+      if(d.length) content.push({ table:{ headerRows:1, widths:['*',38,62,62,62], body:[
+          ['Documento relacionado (UUID)','Parc.','Saldo anterior','Pagado','Saldo insoluto'].map(h=>({text:h, style:'th'})),
+          ...d.map(r=>[{text:`${r.IdDocumento||''}${r.Serie||r.Folio?` (${[r.Serie,r.Folio].filter(Boolean).join('-')})`:''}`, style:'tdsm'},{text:r.NumParcialidad||'', style:'td'},
+            {text:m(r.ImpSaldoAnt), style:'td', alignment:'right'},{text:m(r.ImpPagado), style:'td', alignment:'right'},{text:m(r.ImpSaldoInsoluto), style:'td', alignment:'right'}]) ]},
+        layout:'lightHorizontalLines', margin:[0,0,0,6] });
+    });
+    const t = x.pagosTot;
+    if(t && t.MontoTotalPagos) content.push({text:`Totales del complemento: pagos ${m(t.MontoTotalPagos)}${t.TotalTrasladosImpuestoIVA16?` · IVA 16% ${m(t.TotalTrasladosImpuestoIVA16)}`:''}${t.TotalRetencionesISR?` · ISR retenido ${m(t.TotalRetencionesISR)}`:''}${t.TotalRetencionesIVA?` · IVA retenido ${m(t.TotalRetencionesIVA)}`:''}`, style:'small', margin:[0,0,0,8]});
+  }
+
+  // nómina
+  if(x.nomina){
+    const {N, rec, emi, percep, deduc, otros} = x.nomina;
+    content.push({text:'RECIBO DE NÓMINA', style:'sec'});
+    content.push({ columns:[
+      {width:'*', stack:[ {text:`Empleado: ${rec.NumEmpleado||'—'} · Puesto: ${rec.Puesto||'—'} · Departamento: ${rec.Departamento||'—'}`, style:'small'},
+        {text:`CURP: ${rec.Curp||'—'} · NSS: ${rec.NumSeguridadSocial||'—'} · Inicio relación laboral: ${rec.FechaInicioRelLaboral||'—'}`, style:'small'},
+        {text:`Registro patronal: ${emi.RegistroPatronal||'—'} · Periodicidad: ${cat('periodicidad', rec.PeriodicidadPago)} · Salario diario integrado: ${m(rec.SalarioDiarioIntegrado)}`, style:'small'} ]},
+      {width:180, stack:[ {text:`Fecha de pago: ${N.FechaPago||''}`, style:'small'}, {text:`Periodo: ${N.FechaInicialPago && N.FechaFinalPago ? N.FechaInicialPago+' a '+N.FechaFinalPago : '—'}`, style:'small'}, {text:`Días pagados: ${N.NumDiasPagados||'—'}`, style:'small'} ]} ], margin:[0,0,0,4]});
+    const tabla = (titulo, filas, cols) => filas.length ? { table:{ headerRows:1, widths:cols.map(c=>c.w), body:[cols.map(c=>({text:c.h, style:'th'})), ...filas.map(f=>cols.map(c=>({text:c.f(f), style:'td', alignment:c.a||'left'})))] }, layout:'lightHorizontalLines', margin:[0,0,0,6] } : null;
+    const tP = tabla('Percepciones', percep, [{h:'Percepción',w:'*',f:p=>`${p.TipoPercepcion||''} ${p.Concepto||''}`},{h:'Gravado',w:62,f:p=>m(p.ImporteGravado),a:'right'},{h:'Exento',w:62,f:p=>m(p.ImporteExento),a:'right'}]);
+    const tD = tabla('Deducciones', deduc, [{h:'Deducción',w:'*',f:p=>`${p.TipoDeduccion||''} ${p.Concepto||''}`},{h:'Importe',w:62,f:p=>m(p.Importe),a:'right'}]);
+    content.push({ columns:[ tP||{text:''}, tD||{text:''} ], columnGap:12 });
+    if(otros.length) content.push(tabla('Otros pagos', otros, [{h:'Otro pago',w:'*',f:p=>`${p.TipoOtroPago||''} ${p.Concepto||''}`},{h:'Importe',w:62,f:p=>m(p.Importe),a:'right'}]));
+    content.push({text:`Total percepciones ${m(N.TotalPercepciones)} · Total deducciones ${m(N.TotalDeducciones)}${N.TotalOtrosPagos?` · Otros pagos ${m(N.TotalOtrosPagos)}`:''}`, style:'small', margin:[0,0,0,8]});
+  }
+
+  // totales
+  const tot = [[{text:'Subtotal', style:'tl'},{text:m(C.SubTotal), style:'tv'}]];
+  if(C.Descuento && Number(C.Descuento)) tot.push([{text:'Descuento', style:'tl'},{text:m(C.Descuento), style:'tv'}]);
+  x.traslados.forEach(t=>tot.push([{text:`${imp(t.Impuesto)} trasladado ${t.TipoFactor==='Exento'?'exento':pct(t.TasaOCuota)}`, style:'tl'},{text:m(t.Importe), style:'tv'}]));
+  x.retenciones.forEach(t=>tot.push([{text:`${imp(t.Impuesto)} retenido`, style:'tl', color:'#b23b35'},{text:'− '+m(t.Importe), style:'tv', color:'#b23b35'}]));
+  if(x.impLocales){ x.impLocales.items.forEach(i=>{ const n=i.ImpLocRetenido||i.ImpLocTrasladado; if(n) tot.push([{text:`${n} ${i.tipo==='RetencionesLocales'?'retenido':'trasladado'} (local)`, style:'tl'},{text:(i.tipo==='RetencionesLocales'?'− ':'')+m(i.Importe), style:'tv'}]); }); }
+  tot.push([{text:'TOTAL', style:'tlb'},{text:`${m(C.Total)} ${C.Moneda||''}`, style:'tvb'}]);
+  // En complementos de pago el total del CFDI es 0: el importe relevante es lo pagado.
+  const esPago = C.TipoDeComprobante==='P' && x.pagos.length;
+  const pagado = esPago ? (Number(x.pagosTot.MontoTotalPagos) || x.pagos.reduce((a,{p})=>a+Number(p.Monto||0)*((p.MonedaP&&p.MonedaP!=='MXN')?Number(p.TipoCambioP||1):1),0)) : 0;
+  if(esPago) tot.push([{text:'TOTAL PAGADO', style:'tlb'},{text:`${m(pagado)} MXN`, style:'tvb'}]);
+  content.push({ columns:[
+    { width:'*', stack:[ {text: esPago ? 'IMPORTE PAGADO CON LETRA' : 'IMPORTE CON LETRA', style:'lbl'}, {text: esPago ? numeroALetras(pagado, 'MXN') : numeroALetras(C.Total, C.Moneda), style:'letra'} ] },
+    { width:220, table:{ widths:['*',90], body: tot }, layout:{ hLineColor:(i,node)=> i===node.table.body.length-1 ? '#333' : LINEA, hLineWidth:(i,node)=> i===0||i===node.table.body.length ? 0 : (i===node.table.body.length-1?1.2:0.5), vLineWidth:()=>0 } },
+  ], columnGap:16, margin:[0,0,0,12] });
+
+  // timbre fiscal
+  content.push({ columns:[
+    { qr: qr, fit: 92, margin:[0,2,0,0], width: 100 },
+    { width:'*', stack:[
+      {text:'TIMBRE FISCAL DIGITAL', style:'sec'},
+      {text:`Fecha de certificación: ${(T.FechaTimbrado||'').replace('T',' ')} · No. certificado SAT: ${T.NoCertificadoSAT||''} · No. certificado emisor: ${C.NoCertificado||''} · RFC del PAC: ${T.RfcProvCertif||''}`, style:'tiny'},
+      {text:'Sello digital del CFDI', style:'lbl', margin:[0,3,0,0]}, {text: T.SelloCFD || C.Sello || '', style:'sello'},
+      {text:'Sello digital del SAT', style:'lbl', margin:[0,3,0,0]}, {text: T.SelloSAT || '', style:'sello'},
+      {text:'Cadena original del complemento de certificación digital del SAT', style:'lbl', margin:[0,3,0,0]}, {text: cadenaTfd, style:'sello'},
+    ] } ], columnGap: 10, unbreakable: true });
+
+  return {
+    pageSize:'LETTER', pageMargins:[40,40,40,46],
+    info:{ title:`CFDI ${[C.Serie,C.Folio].filter(Boolean).join('-')} ${T.UUID||''}`.trim(), author:E.Nombre||'', subject:'Representación impresa de un CFDI' },
+    watermark: cancelado ? { text:'CANCELADO', color:'#b23b35', opacity:0.15, bold:true } : undefined,
+    footer: (page, pages) => ({ margin:[40,10,40,0], columns:[
+      {text:`Este documento es una representación impresa de un CFDI${cancelado?' · CFDI CANCELADO ante el SAT':''}. Generado a partir del XML oficial descargado del SAT.`, style:'tiny', color:GRIS},
+      {text:`Página ${page} de ${pages}`, style:'tiny', alignment:'right', width:70} ] }),
+    content,
+    defaultStyle:{ font:'Roboto', fontSize:8.5, color:'#2b2724', lineHeight:1.15 },
+    styles:{ emisor:{fontSize:13, bold:true}, tipo:{fontSize:10, bold:true, margin:[0,3,0,3]}, lbl:{fontSize:7, color:GRIS, bold:true},
+      val:{fontSize:8.5}, valb:{fontSize:9, bold:true}, small:{fontSize:8}, tiny:{fontSize:6.5}, uuid:{fontSize:9, bold:true, color:GUINDA},
+      sec:{fontSize:8, bold:true, color:GUINDA, characterSpacing:0.5, margin:[0,0,0,3]}, th:{fontSize:7, bold:true, color:GRIS},
+      td:{fontSize:8}, tdsm:{fontSize:6.8, color:GRIS}, tl:{fontSize:8.5, alignment:'left'}, tv:{fontSize:8.5, alignment:'right'},
+      tlb:{fontSize:10.5, bold:true}, tvb:{fontSize:10.5, bold:true, alignment:'right'}, letra:{fontSize:8.5, bold:true, margin:[0,2,0,0]},
+      sello:{fontSize:5.6, color:'#4a4540', lineHeight:1.05} }
+  };
+}
+function cfdiPdfNombre(row){ return `CFDI_${[row.serie,row.folio].filter(Boolean).join('-')||'sinfolio'}_${row.uuid}.pdf`.replace(/[^\w.\-]/g,'_'); }
+
+let cfdiPdfUrl = null;
+async function previewCfdiPdf(){
+  const r = cfdiState.detail; if(!r || !cfdiState.detailXml || cfdiState.detailXml==='error') return;
+  try{
+    await ensurePdfLibs();
+    const def = cfdiPdfDef(cfdiState.detailXml, r);
+    pdfMake.createPdf(def).getBlob(blob=>{
+      if(!cfdiState.detail || cfdiState.detail.uuid!==r.uuid) return;
+      if(cfdiPdfUrl) URL.revokeObjectURL(cfdiPdfUrl);
+      cfdiPdfUrl = URL.createObjectURL(blob);
+      cfdiState.pdfUrl = cfdiPdfUrl; render();
+    });
+  }catch(e){ cfdiState.pdfUrl = 'error'; render(); }
+}
+async function downloadCfdiPdf(){
+  const r = cfdiState.detail; if(!r || !cfdiState.detailXml || cfdiState.detailXml==='error') return;
+  try{ await ensurePdfLibs(); pdfMake.createPdf(cfdiPdfDef(cfdiState.detailXml, r)).download(cfdiPdfNombre(r)); }
+  catch(e){ showSaveError('No se pudo generar el PDF: '+(e.message||e)+'. Se abrirá la versión para imprimir.'); printCfdi(); }
+}
+
+// ---------- descarga masiva: ZIP con XML y PDF ----------
+async function exportCfdiZip(){
+  if(cfdiState.zipping) return;
+  const total = cfdiState.data ? cfdiState.data.count : 0;
+  if(!total) return;
+  const LIM = 200;
+  cfdiState.zipping = 'Preparando…'; render();
+  try{
+    await Promise.all([ensurePdfLibs(), typeof JSZip==='undefined' ? loadScript(JSZIP_URL) : Promise.resolve()]);
+    const { data: rows, error } = await supabaseClient.rpc('cfdi_filtrados', cfdiParams()).order(cfdiState.sort.col, {ascending:cfdiState.sort.asc}).range(0, LIM-1);
+    if(error) throw error;
+    const conXml = (rows||[]).filter(r=>r.xml_path);
+    const { data: urls, error: e2 } = await supabaseClient.storage.from('compliance-docs').createSignedUrls(conXml.map(r=>r.xml_path), 900);
+    if(e2) throw e2;
+    const zip = new JSZip(); let hechos = 0, fallas = 0;
+    const cola = conXml.map((r,i)=>({r, url: urls[i] && urls[i].signedUrl}));
+    const trabajar = async () => {
+      while(cola.length){
+        const {r, url} = cola.shift();
+        try{
+          const xml = await (await fetch(url)).text();
+          const base = `${r.direccion==='emitido'?'Emitidos':'Recibidos'}/${(r.fecha||'').slice(0,7)}/${cfdiPdfNombre(r).replace(/\.pdf$/,'')}`;
+          zip.file(base + '.xml', xml);
+          const buf = await new Promise((ok,ko)=>{ try{ pdfMake.createPdf(cfdiPdfDef(xml, r)).getBuffer(ok); }catch(err){ ko(err); } });
+          zip.file(base + '.pdf', buf);
+        }catch(err){ fallas++; }
+        hechos++;
+        cfdiState.zipping = `PDF ${hechos} de ${conXml.length}…`;
+        const b = document.getElementById('cfdiZipBtn'); if(b) b.textContent = cfdiState.zipping;
+      }
+    };
+    await Promise.all([trabajar(), trabajar(), trabajar()]);
+    const blob = await zip.generateAsync({type:'blob'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `CFDI_${companyById(currentCompany).rfc||currentCompany}_${cfdiState.filters.desde}_a_${cfdiState.filters.hasta}.zip`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 30000);
+    if(total > LIM) showSaveError(`Se descargaron los primeros ${LIM} de ${total} CFDI. Usa filtros (fechas, tipo, RFC) para descargar el resto por partes.`);
+    else if(fallas) showSaveError(`${fallas} CFDI no se pudieron incluir en el ZIP.`);
+  }catch(e){
+    showSaveError('No se pudo generar el ZIP: ' + (e.message||e));
+  }
+  cfdiState.zipping = false; render();
 }
 
 function countsForCategory(category){
