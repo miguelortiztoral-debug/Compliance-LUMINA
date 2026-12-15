@@ -784,6 +784,14 @@
   .cf-top-v{font-weight:700;font-size:12.5px;white-space:nowrap;align-self:center;}
   .cf-top-bar{grid-column:1 / -1;height:4px;background:var(--paper);border-radius:4px;overflow:hidden;} .cf-top-bar i{display:block;height:100%;border-radius:4px;}
   .cf-role{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600;color:var(--ink-soft);}
+
+  .esp{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:var(--ink-soft);}
+  .esp-t{font-weight:700;color:var(--ink);}
+  .esp-item{display:flex;align-items:center;gap:8px;}
+  .esp-l b{color:var(--ink);font-weight:600;margin-left:4px;}
+  .esp-bar{width:110px;height:7px;background:var(--paper);border-radius:6px;overflow:hidden;} .esp-bar i{display:block;height:100%;border-radius:6px;}
+  .esp-p{font-weight:700;color:var(--ink);min-width:32px;}
+  .esp-n{margin-left:auto;font-size:11px;}
 </style>
 </head>
 <body>
@@ -3171,6 +3179,7 @@ async function loadCfdi(force){
       supabaseClient.rpc('cfdi_filtrados', p, {count:'exact'}).order(cfdiState.sort.col, {ascending:cfdiState.sort.asc, nullsFirst:false}).order('uuid').range(from, to),
       supabaseClient.rpc('cfdi_top', {...p, p_limite: 10}),
     ]);
+    if(isAdmin){ supabaseClient.rpc('espacio_usado').then(({data})=>{ cfdiState.espacio = (data && data[0]) || null; if(currentView==='cfdi') render(); }); }
     const err = res.error || mes.error || rows.error;
     if(err) throw err;
     if(cfdiState.key !== key) return;
@@ -3249,6 +3258,16 @@ function renderCfdiView(){
     return html + `<div class="template-offer"><div class="ent-ico">${icon('info')}</div><div style="flex:1;">
       <div class="viz-title">Falta preparar la base de datos</div>
       <div style="font-size:12.5px;color:var(--ink-soft);margin-top:4px;">Corre el archivo <b>02_cfdi.sql</b> en Supabase → SQL Editor. Después, el robot "CFDI SAT" empezará a llenar esta sección.</div></div></div>`;
+  }
+
+  // indicador de espacio del plan gratuito (solo administradores)
+  if(isAdmin && cfdiState.espacio){
+    const e = cfdiState.espacio, barra = (usado, limite, etiqueta) => { const p = Math.min(100, Math.round(Number(usado)/limite*100));
+      return `<div class="esp-item"><div class="esp-l">${etiqueta}<b>${Number(usado).toLocaleString('es-MX')} de ${limite.toLocaleString('es-MX')} MB</b></div>
+        <div class="esp-bar"><i style="width:${p}%;background:${p>=85?'var(--critico)':p>=70?'var(--medio)':'var(--ok)'}"></i></div><div class="esp-p">${p}%</div></div>`; };
+    html += `<div class="esp">${icon('layers','tb-ico')}<span class="esp-t">Espacio del plan gratuito</span>
+      ${barra(e.base_mb, 500, 'Base de datos ')}${barra(e.archivos_mb, 1024, 'Archivos ')}
+      <span class="esp-n">${Number(e.xml_sueltos)>0 ? `${Number(e.xml_sueltos).toLocaleString('es-MX')} XML sueltos (${Number(e.xml_sueltos_mb).toLocaleString('es-MX')} MB) · ZIP ${Number(e.xml_zip_mb).toLocaleString('es-MX')} MB` : `XML en ZIP mensuales: ${Number(e.xml_zip_mb).toLocaleString('es-MX')} MB`}</span></div>`;
   }
 
   // filtros
@@ -3383,6 +3402,36 @@ function initCfdiView(){
       scales:{ y:{ ticks:{font, callback:v=>money0(v)}, grid:{color:'#f0ece6'} }, x:{ ticks:{font}, grid:{display:false} } } } });
 }
 
+
+// ---------- lectura de XML: sueltos (cfdi/...) o dentro del ZIP del mes (zip:cfdi_zip/...) ----------
+const cfdiZipCache = new Map();   // ruta del ZIP -> promesa de JSZip (se guardan los 3 más recientes)
+async function cfdiZipAbrir(ruta){
+  if(cfdiZipCache.has(ruta)) return cfdiZipCache.get(ruta);
+  const p = (async ()=>{
+    if(typeof JSZip==='undefined') await loadScript(JSZIP_URL);
+    const { data, error } = await supabaseClient.storage.from('compliance-docs').createSignedUrl(ruta, 900);
+    if(error) throw error;
+    const buf = await (await fetch(data.signedUrl)).arrayBuffer();
+    return JSZip.loadAsync(buf);
+  })();
+  cfdiZipCache.set(ruta, p);
+  p.catch(()=>cfdiZipCache.delete(ruta));
+  while(cfdiZipCache.size > 3) cfdiZipCache.delete(cfdiZipCache.keys().next().value);
+  return p;
+}
+async function getCfdiXml(row){
+  if(!row || !row.xml_path) throw new Error('Sin XML');
+  if(row.xml_path.startsWith('zip:')){
+    const zip = await cfdiZipAbrir(row.xml_path.slice(4));
+    const f = zip.file(`${row.uuid}.xml`) || zip.file(`${row.uuid.toLowerCase()}.xml`);
+    if(!f) throw new Error('El XML no está en el ZIP del mes');
+    return f.async('string');
+  }
+  const { data, error } = await supabaseClient.storage.from('compliance-docs').createSignedUrl(row.xml_path, 600);
+  if(error) throw error;
+  return (await fetch(data.signedUrl)).text();
+}
+
 // ---------- detalle y representación impresa ----------
 async function openCfdi(uuid){
   const row = (cfdiState.data?.rows||[]).find(r=>r.uuid===uuid);
@@ -3392,9 +3441,7 @@ async function openCfdi(uuid){
   const r = cfdiState.detail;
   if(r && r.xml_path){
     try{
-      const { data, error } = await supabaseClient.storage.from('compliance-docs').createSignedUrl(r.xml_path, 600);
-      if(error) throw error;
-      const txt = await (await fetch(data.signedUrl)).text();
+      const txt = await getCfdiXml(r);
       if(cfdiState.detail && cfdiState.detail.uuid===uuid){ cfdiState.detailXml = txt; render(); previewCfdiPdf(); }
     }catch(e){ if(cfdiState.detail && cfdiState.detail.uuid===uuid){ cfdiState.detailXml = 'error'; render(); } }
   }
@@ -3402,9 +3449,11 @@ async function openCfdi(uuid){
 function closeCfdi(){ cfdiState.detail = null; cfdiState.detailXml = null; cfdiState.pdfUrl = null; render(); }
 async function downloadCfdiXml(){
   const r = cfdiState.detail; if(!r || !r.xml_path) return;
-  const { data, error } = await supabaseClient.storage.from('compliance-docs').createSignedUrl(r.xml_path, 600, { download: `${r.uuid}.xml` });
-  if(error){ showSaveError('No se pudo descargar el XML: '+error.message); return; }
-  window.open(data.signedUrl, '_blank', 'noopener');
+  try{
+    const txt = (cfdiState.detailXml && cfdiState.detailXml!=='error') ? cfdiState.detailXml : await getCfdiXml(r);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type:'application/xml'}));
+    a.download = `${r.uuid}.xml`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 20000);
+  }catch(e){ showSaveError('No se pudo descargar el XML: '+(e.message||e)); }
 }
 function xmlAttrs(el){ const o={}; if(el) for(const a of el.attributes) o[a.localName]=a.value; return o; }
 function xmlKids(el, name){ return el ? [...el.children].filter(c=>c.localName===name) : []; }
@@ -3820,15 +3869,13 @@ async function exportCfdiZip(){
     const { data: rows, error } = await supabaseClient.rpc('cfdi_filtrados', cfdiParams()).order(cfdiState.sort.col, {ascending:cfdiState.sort.asc}).range(0, LIM-1);
     if(error) throw error;
     const conXml = (rows||[]).filter(r=>r.xml_path);
-    const { data: urls, error: e2 } = await supabaseClient.storage.from('compliance-docs').createSignedUrls(conXml.map(r=>r.xml_path), 900);
-    if(e2) throw e2;
     const zip = new JSZip(); let hechos = 0, fallas = 0;
-    const cola = conXml.map((r,i)=>({r, url: urls[i] && urls[i].signedUrl}));
+    const cola = conXml.map(r=>({r}));
     const trabajar = async () => {
       while(cola.length){
-        const {r, url} = cola.shift();
+        const {r} = cola.shift();
         try{
-          const xml = await (await fetch(url)).text();
+          const xml = await getCfdiXml(r);
           const base = `${r.direccion==='emitido'?'Emitidos':'Recibidos'}/${(r.fecha||'').slice(0,7)}/${cfdiPdfNombre(r).replace(/\.pdf$/,'')}`;
           zip.file(base + '.xml', xml);
           const buf = await new Promise((ok,ko)=>{ try{ pdfMake.createPdf(cfdiPdfDef(xml, r)).getBuffer(ok); }catch(err){ ko(err); } });
