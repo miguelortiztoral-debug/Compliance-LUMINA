@@ -4581,11 +4581,12 @@ function renderHistoryView(){
 
 // ======================= AUDITORÍA DE RETENCIONES (CFDI recibidos VS declaraciones) =======================
 const AUD_GRUPOS = {
-  isr_otras:    {t:'ISR retenido · honorarios y RESICO', c:'ISR retenciones por servicios profesionales / RESICO', cfdi:'ISR retenido en facturas y complementos de pago recibidos (todos los regímenes, como lo cuenta el SAT)'},
+  isr_otras:    {t:'ISR retenido · honorarios y RESICO', c:'ISR retenciones por servicios profesionales / RESICO', cfdi:'ISR retenido en facturas y complementos de pago recibidos de honorarios (612), RESICO (626) y otros regímenes, sin arrendamiento'},
+  isr_arrend:   {t:'ISR retenido · arrendamiento', c:'ISR por pagos por cuenta de terceros o retenciones por arrendamiento', cfdi:'ISR retenido en facturas y complementos de pago recibidos de arrendadores (régimen 606)'},
   iva_ret:      {t:'IVA retenido', c:'IVA retenciones', cfdi:'IVA retenido en facturas y complementos de pago recibidos'},
   isr_salarios: {t:'ISR retenido · salarios', c:'ISR retenciones por salarios', cfdi:'ISR retenido en los recibos de nómina timbrados'},
 };
-const AUD_OTROS = {isr_arrend:'ISR retenido · arrendamiento y cuenta de terceros', isr_extranjero:'ISR retenido · pagos al extranjero', isr_otras_ret:'Otras retenciones de ISR'};
+const AUD_OTROS = {isr_extranjero:'ISR retenido · pagos al extranjero', isr_otras_ret:'Otras retenciones de ISR'};
 const audGrupoTxt = g => g ? (AUD_GRUPOS[g]?.t || AUD_OTROS[g] || g) : '(no es retención)';
 const AUD_REGIMEN = {'612':'Honorarios / act. empresarial (612)','606':'Arrendamiento (606)','626':'RESICO (626)','625':'Plataformas (625)','601':'Persona moral (601)','603':'Persona moral sin fines de lucro (603)'};
 const AUD_ESTADOS = {
@@ -4698,7 +4699,7 @@ function renderAuditoriaView(){
     Object.entries(porFolio).forEach(([folio, lista])=>{
       const totSat = lista.reduce((a,c)=>a+Number(c.diferencia_sat||0),0);
       html += `<div class="viz-card aud-com"><div class="viz-title">${icon('mail')}Comunicado del SAT · folio ${escapeHtml(folio)}</div>
-        <div class="viz-sub">Recibido el ${lista[0].fecha ? new Date(lista[0].fecha+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}) : '—'} · diferencias que señala el SAT por <b>${money0(totSat)}</b>, contra lo que nos da nuestro cruce hoy.</div>
+        <div class="viz-sub">Recibido el ${lista[0].fecha ? new Date(lista[0].fecha+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}) : '—'} · diferencias que señala el SAT por <b>${money0(totSat)}</b>, contra nuestro cruce con el mismo método (${audState.grupo==='isr_otras'?'el SAT solo cuenta CFDI de honorarios, régimen 612':'mismos CFDI'}).</div>
         <div style="overflow-x:auto;"><table class="cf-mini"><thead><tr><th>Periodo</th><th>CFDI según SAT</th><th>CFDI nuestro cruce</th><th>Declarado según SAT</th><th>Declarado (acuse)</th><th>Diferencia SAT</th><th>Diferencia nuestra</th><th>¿Coincide?</th></tr></thead><tbody>
         ${lista.map(c=>{
           const f = (d.filas||[]).find(r=>r.grupo===c.grupo && r.mes.slice(0,7)===String(c.mes).slice(0,7));
@@ -4706,10 +4707,12 @@ function renderAuditoriaView(){
           const leido = f && (d.acuses||[]).some(a=>a.ejercicio===Number(String(c.mes).slice(0,4)) && a.mes===Number(String(c.mes).slice(5,7)));
           const faltaCfdi = f && (Number(f.num_cfdi)===0 || f.estado==='sin_cfdi'), faltaAcuse = f && !leido;
           const incompleto = faltaCfdi || faltaAcuse;
-          const coincide = f && !incompleto && Math.abs(f.cfdi_total - Number(c.cfdi_sat)) <= 1 && Math.abs(Number(f.declarado||0) - Number(c.declarado_sat)) <= 1;
+          const cfdiSat = f ? (c.grupo==='isr_otras' ? Number(f.cfdi_612||0) : f.cfdi_total) : 0;
+          const difSat = cfdiSat - Number(f?.declarado||0);
+          const coincide = f && !incompleto && Math.abs(cfdiSat - Number(c.cfdi_sat)) <= 1 && Math.abs(Number(f.declarado||0) - Number(c.declarado_sat)) <= 1;
           const nota = fuera ? 'fuera del periodo filtrado' : faltaCfdi && faltaAcuse ? 'faltan CFDI y acuse' : faltaCfdi ? 'faltan CFDI' : faltaAcuse ? 'falta el acuse' : coincide ? 'Sí' : 'No — revisar';
-          return `<tr class="${f?'cf-click':''}" ${f?`onclick="audDetalle('${f.mes}','${c.grupo}')"`:''}><td>${audMesTxt(String(c.mes).slice(0,10))}</td><td>${money0(c.cfdi_sat)}</td><td>${f&&!faltaCfdi?money0(f.cfdi_total):'—'}</td><td>${money0(c.declarado_sat)}</td><td>${f&&leido?money0(f.declarado||0):'—'}</td>
-            <td><b>${money0(c.diferencia_sat)}</b></td><td>${f&&!incompleto?money0(f.diferencia):'—'}</td><td><span class="pill ${coincide?'ok':fuera||incompleto?'bajo':'medio'}">${nota}</span></td></tr>`; }).join('')}
+          return `<tr class="${f?'cf-click':''}" ${f?`onclick="audDetalle('${f.mes}','${c.grupo}')"`:''}><td>${audMesTxt(String(c.mes).slice(0,10))}</td><td>${money0(c.cfdi_sat)}</td><td>${f&&!faltaCfdi?money0(cfdiSat):'—'}</td><td>${money0(c.declarado_sat)}</td><td>${f&&leido?money0(f.declarado||0):'—'}</td>
+            <td><b>${money0(c.diferencia_sat)}</b></td><td>${f&&!incompleto?money0(difSat):'—'}</td><td><span class="pill ${coincide?'ok':fuera||incompleto?'bajo':'medio'}">${nota}</span></td></tr>`; }).join('')}
         </tbody></table></div></div>`;
     });
   }
@@ -4728,7 +4731,7 @@ function renderAuditoriaView(){
       const pdfs = (r.acuses||'').split('|').filter(Boolean);
       return `<tr class="cf-click ${audState.detalle&&audState.detalle.mes===r.mes?'aud-sel':''}" onclick="audDetalle('${r.mes}','${r.grupo}')">
         <td>${audMesTxt(r.mes)}</td><td><span class="pill ${e.cls}">${e.l}</span></td>
-        <td>${money(r.cfdi_facturas)}</td><td>${money(r.cfdi_pagos)}</td><td><b>${money(r.cfdi_total)}</b></td><td>${Number(r.num_cfdi).toLocaleString('es-MX')}</td>
+        <td>${money(r.cfdi_facturas)}</td><td>${money(r.cfdi_pagos)}</td><td><b>${money(r.cfdi_total)}</b>${r.grupo==='isr_otras' && Number(r.cfdi_612||0)>0 && Math.abs(Number(r.cfdi_612)-r.cfdi_total)>1 ? `<div class="cf-rfc" title="Parte de honorarios (612): la que el SAT usa en sus comunicados">612: ${money(r.cfdi_612)}</div>`:''}</td><td>${Number(r.num_cfdi).toLocaleString('es-MX')}</td>
         <td>${r.declarado===null ? '<span class="aud-nd">sin concepto</span>' : money(r.declarado)}</td>
         <td class="${Math.abs(r.diferencia)>1?(r.diferencia>0?'aud-neg':'aud-pos'):''}"><b>${money(r.diferencia)}</b></td>
         <td>${pdfs.map((p,i)=>`<a href="#" onclick="event.stopPropagation(); viewDocument('${escapeAttr(p)}'); return false;" title="Op. ${escapeAttr((r.operaciones||'').split(', ')[i]||'')}">${icon('doc','tb-ico')}</a>`).join(' ') || '—'}</td></tr>`; }).join('')
@@ -4847,7 +4850,7 @@ async function exportAudExcel(){
     const mesD = m => new Date(String(m).slice(0,10)+'T12:00:00');
     const cruce = audState.data.filas.filter(r=>r.estado!=='sin_movimiento' || r.declarado!==null).map(r=>({
       'Mes': mesD(r.mes), 'Retención': AUD_GRUPOS[r.grupo].t, 'Estado': (AUD_ESTADOS[r.estado]||{}).l || r.estado,
-      'Facturas PUE / nómina': n(r.cfdi_facturas), 'Complementos de pago': n(r.cfdi_pagos), 'Total CFDI': n(r.cfdi_total), 'Núm. CFDI': n(r.num_cfdi),
+      'Facturas PUE / nómina': n(r.cfdi_facturas), 'Complementos de pago': n(r.cfdi_pagos), 'Total CFDI': n(r.cfdi_total), 'De ellos régimen 612 (método SAT)': r.grupo==='isr_otras' ? n(r.cfdi_612) : null, 'Núm. CFDI': n(r.num_cfdi),
       'Declarado (A cargo)': n(r.declarado), 'Diferencia (CFDI − declarado)': n(r.diferencia),
       'Conceptos del acuse': r.conceptos || '', 'Núm. de operación': r.operaciones || '' }));
     const hojaDet = det.map(x=>({
@@ -4860,8 +4863,8 @@ async function exportAudExcel(){
       'Método de pago': a.metodo_pago, 'Subtotal': n(a.subtotal), 'ISR retenido': n(a.isr), 'IVA retenido': n(a.iva) }));
     const hojaCom = audState.data.comunicados.map(c=>{ const f = audState.data.filas.find(r=>r.grupo===c.grupo && r.mes.slice(0,7)===String(c.mes).slice(0,7));
       return { 'Folio': c.folio, 'Fecha': c.fecha ? mesD(c.fecha) : null, 'Periodo': mesD(c.mes), 'Retención': AUD_GRUPOS[c.grupo]?.t || c.grupo,
-        'CFDI según SAT': n(c.cfdi_sat), 'CFDI nuestro cruce': f ? f.cfdi_total : null, 'Declarado según SAT': n(c.declarado_sat), 'Declarado (acuse)': f ? f.declarado : null,
-        'Diferencia SAT': n(c.diferencia_sat), 'Diferencia nuestra': f ? f.diferencia : null }; });
+        'CFDI según SAT': n(c.cfdi_sat), 'CFDI nuestro cruce': f ? (c.grupo==='isr_otras' ? Number(f.cfdi_612||0) : f.cfdi_total) : null, 'Declarado según SAT': n(c.declarado_sat), 'Declarado (acuse)': f ? f.declarado : null,
+        'Diferencia SAT': n(c.diferencia_sat), 'Diferencia nuestra': f ? (c.grupo==='isr_otras' ? Number(f.cfdi_612||0) - Number(f.declarado||0) : f.diferencia) : null }; });
     const wb = XLSX.utils.book_new();
     const add = (rows, name, money) => {
       const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{'Sin datos':''}], {cellDates:true});
@@ -4874,13 +4877,14 @@ async function exportAudExcel(){
         if(c.t==='d') c.z = /^Mes|Periodo/.test(k) ? 'mmm yyyy' : 'dd/mm/yyyy'; });
       XLSX.utils.book_append_sheet(wb, ws, name);
     };
-    add(cruce, 'Cruce por mes', ['Facturas PUE / nómina','Complementos de pago','Total CFDI','Declarado (A cargo)','Diferencia (CFDI − declarado)']);
+    add(cruce, 'Cruce por mes', ['Facturas PUE / nómina','Complementos de pago','Total CFDI','De ellos régimen 612 (método SAT)','Declarado (A cargo)','Diferencia (CFDI − declarado)']);
     add(hojaDet, 'CFDI con retención', ['Subtotal (MXN)','ISR retenido','IVA retenido','ISR nómina']);
     add(hojaDec, 'Declarado (acuses)', ['A cargo']);
     add(hojaAl, 'Alertas del auditor', ['Subtotal','ISR retenido','IVA retenido']);
     if(hojaCom.length) add(hojaCom, 'Comunicado SAT', ['CFDI según SAT','CFDI nuestro cruce','Declarado según SAT','Declarado (acuse)','Diferencia SAT','Diferencia nuestra']);
     add([{'Concepto':'Empresa','Valor':companyShort(currentCompany)},{'Concepto':'Periodo','Valor':`${audState.desde} a ${audState.hasta}`},
          {'Concepto':'Generado','Valor':new Date().toLocaleString('es-MX')},
+         {'Concepto':'Regímenes','Valor':'Honorarios y RESICO: CFDI de todos los regímenes excepto 606. Arrendamiento: régimen 606. En sus comunicados el SAT compara solo el régimen 612 contra el concepto de servicios profesionales/RESICO.'},
          {'Concepto':'Método','Valor':'CFDI recibidos vigentes. Hasta 2023 solo facturas PUE por fecha de emisión; desde 2024 facturas PUE + complementos de pago por fecha de pago. Se compara contra el renglón "A cargo" de la última declaración (normal o complementaria) que incluye el concepto.'},
          {'Concepto':'Fuente','Valor':'CFDI: descarga masiva oficial del SAT. Declarado: acuses de recibo descargados por el robot.'}], 'Notas', []);
     XLSX.writeFile(wb, `Auditoria_retenciones_${currentCompany}_${audState.desde}_a_${audState.hasta}.xlsx`);
