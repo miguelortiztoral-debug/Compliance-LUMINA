@@ -780,6 +780,7 @@
   td.aud-neg{color:var(--critico);} td.aud-pos{color:var(--medio);}
   tr.aud-sel td{background:#fdf1ef;}
   .aud-nd{font-size:11px;color:var(--critico);font-weight:700;}
+  .aud-retry{margin-left:8px;border:1px solid var(--line-strong);background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:12px;}
   .aud-com{margin-top:4px;border-left:4px solid var(--critico);}
   .aud-x{margin-left:auto;border:none;background:transparent;font-size:20px;line-height:1;cursor:pointer;color:var(--ink-soft);}
   .aud-nota{display:flex;gap:8px;align-items:flex-start;font-size:11.5px;color:var(--ink-soft);margin:18px 2px 8px;max-width:900px;}
@@ -4611,16 +4612,17 @@ async function loadAud(force){
   if(currentView==='audret') render();
   const p = {p_company: currentCompany, p_desde: audState.desde, p_hasta: audState.hasta};
   try{
-    const [cruce, alertas, com, acuses, cob] = await Promise.all([
-      supabaseClient.rpc('auditoria_retenciones', p),
-      supabaseClient.rpc('auditoria_alertas', p),
-      supabaseClient.from('sat_comunicados').select('*').eq('company_id', currentCompany).order('mes'),
-      supabaseClient.from('declaraciones_acuses').select('num_operacion, ejercicio, mes, tipo, fecha_presentacion, pdf_path').eq('company_id', currentCompany).order('fecha_presentacion', {ascending:false}).limit(1000),
-      supabaseClient.rpc('cfdi_por_mes', {p_company: currentCompany, p_desde: audState.desde, p_hasta: audState.hasta, p_direccion: 'recibido', p_tipo: null, p_estatus: null, p_q: null, p_retencion: null}),
+    // cada consulta con límite de tiempo: si Supabase no responde, se avisa en vez de quedarse esperando
+    const conLimite = (q, ms, nombre) => Promise.race([Promise.resolve(q), new Promise(res => setTimeout(() => res({data:null, error:{message:`Supabase no respondió a tiempo (${nombre})`}}), ms))]);
+    const [cruce, alertas, com, acuses] = await Promise.all([
+      conLimite(supabaseClient.rpc('auditoria_retenciones', p), 60000, 'cruce'),
+      conLimite(supabaseClient.rpc('auditoria_alertas', p), 60000, 'alertas'),
+      conLimite(supabaseClient.from('sat_comunicados').select('*').eq('company_id', currentCompany).order('mes'), 30000, 'comunicados'),
+      conLimite(supabaseClient.from('declaraciones_acuses').select('num_operacion, ejercicio, mes, tipo, fecha_presentacion, pdf_path').eq('company_id', currentCompany).order('fecha_presentacion', {ascending:false}).limit(1000), 30000, 'acuses'),
     ]);
-    const err = cruce.error || alertas.error;
-    if(err) throw err;
-    if(audState.key !== key) return;
+    if(audState.key !== key) return;          // el usuario cambió de periodo o empresa mientras tanto
+    if(cruce.error) throw cruce.error;
+    const cob = {data: null, error: true};    // los meses con CFDI salen del propio cruce
     // meses en los que ya hay CFDI recibidos descargados (para no confundir "no descargado" con "no retenido")
     // meses con CFDI recibidos: de la consulta resumen; si esa consulta falla o tarda, del propio cruce
     const cobOk = !cob.error && (cob.data||[]).length > 0;
@@ -4633,6 +4635,7 @@ async function loadAud(force){
       return {...r, mes: String(r.mes).slice(0,10), estado, cfdi_total:Number(r.cfdi_total||0), cfdi_facturas:Number(r.cfdi_facturas||0), cfdi_pagos:Number(r.cfdi_pagos||0),
               declarado: r.declarado===null ? null : Number(r.declarado), diferencia:Number(r.diferencia||0)};
     });
+    audState.avisoAlertas = alertas.error ? alertas.error.message : null;
     audState.data = { filas, alertas: alertas.data||[], comunicados: com.error ? [] : (com.data||[]), acuses: acuses.error ? [] : (acuses.data||[]) };
   }catch(e){
     audState.error = /auditoria_retenciones|does not exist|schema cache/i.test(e.message||'') ? 'setup' : (e.message||String(e));
@@ -4676,7 +4679,7 @@ function renderAuditoriaView(){
       return `<button class="cf-chip ${audState.grupo===k?'on':''}" onclick="audSet('grupo','${k}')">${escapeHtml(v.t)}${n?` <span style="background:var(--critico-bg);color:var(--critico);">${n}</span>`:''}</button>`; }).join('')}</div>
   </div>`;
 
-  if(!d) return html + `<div class="empty-note">${audState.loading ? 'Haciendo el cruce…' : (audState.error ? 'No se pudo cargar: '+escapeHtml(audState.error) : '')}</div>`;
+  if(!d) return html + `<div class="empty-note">${audState.loading ? 'Haciendo el cruce… (puede tardar hasta un minuto con varios años)' : (audState.error ? 'No se pudo cargar: '+escapeHtml(audState.error)+` <button class="aud-retry" onclick="loadAud(true)">Reintentar</button>` : '')}</div>`;
 
   const filas = audFilas();
   const conDif = filas.filter(r=>['falta_declarar','no_declarado'].includes(r.estado));
