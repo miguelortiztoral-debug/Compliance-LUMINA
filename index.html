@@ -4622,11 +4622,14 @@ async function loadAud(force){
     if(err) throw err;
     if(audState.key !== key) return;
     // meses en los que ya hay CFDI recibidos descargados (para no confundir "no descargado" con "no retenido")
-    const conCfdi = new Set((cob.data||[]).map(x=>x.mes));
+    // meses con CFDI recibidos: de la consulta resumen; si esa consulta falla o tarda, del propio cruce
+    const cobOk = !cob.error && (cob.data||[]).length > 0;
+    const conCfdi = new Set(cobOk ? (cob.data||[]).map(x=>x.mes)
+                                  : (cruce.data||[]).filter(r=>Number(r.num_cfdi)>0 && r.grupo!=='isr_salarios').map(r=>String(r.mes).slice(0,7)));
     const filas = (cruce.data||[]).map(r=>{
       const m = String(r.mes).slice(0,7);
       let estado = r.estado;
-      if(!conCfdi.has(m) && r.grupo!=='isr_salarios' && ['declarado_de_mas','cuadra','sin_movimiento'].includes(estado) && Number(r.declarado||0)>0) estado = 'sin_cfdi';
+      if(!conCfdi.has(m) && Number(r.num_cfdi)===0 && r.grupo!=='isr_salarios' && ['declarado_de_mas','cuadra','sin_movimiento'].includes(estado) && Number(r.declarado||0)>0) estado = 'sin_cfdi';
       return {...r, mes: String(r.mes).slice(0,10), estado, cfdi_total:Number(r.cfdi_total||0), cfdi_facturas:Number(r.cfdi_facturas||0), cfdi_pagos:Number(r.cfdi_pagos||0),
               declarado: r.declarado===null ? null : Number(r.declarado), diferencia:Number(r.diferencia||0)};
     });
